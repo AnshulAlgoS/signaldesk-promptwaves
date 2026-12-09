@@ -181,3 +181,76 @@ h1 em .w{color:var(--gold)}
 @keyframes pulse{70%{box-shadow:0 0 0 14px rgba(245,184,61,0)}100%{box-shadow:0 0 0 0 rgba(245,184,61,0)}}
 .fc,.pipe li,.card{backdrop-filter:blur(6px)}
 @media(prefers-reduced-motion:reduce){.glitch:before,.glitch:after,.marquee-track,.btn.gold{animation:none}}
+
+/* ===== FONT + TILE THEME ===== */
+:root{--tile:#0b0b0d;--tile-line:rgba(255,255,255,.1)}
+body{font-family:'Space Grotesk',Inter,sans-serif;
+ background-color:#000;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:64px 64px;background-attachment:fixed}
+h1,h2{font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.01em;line-height:.98}
+h1{font-size:clamp(46px,9vw,118px);max-width:900px}
+h2{font-size:clamp(38px,6vw,72px)}
+h1 em{font-family:'Kaushan Script',cursive;text-transform:none;letter-spacing:0;font-size:.78em;color:var(--gold);display:inline-block;transform:rotate(-2deg);text-shadow:0 0 30px rgba(245,184,61,.35)}
+h1 em .w{color:var(--gold)}
+h3,.fc-name b{font-family:'Space Grotesk';font-weight:700}
+.eyebrow,.tag,.nav nav a,.btn,.tab,.chip,.stats dd,.seg button,.scroll{font-family:Michroma,'Space Grotesk',sans-serif}
+.eyebrow{font-size:10px;letter-spacing:.28em}
+.nav nav a{font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+.btn{font-size:11px;letter-spacing:.12em;text-transform:uppercase;border-radius:4px}
+.btn.sm{font-size:10px}
+.tab,.seg button{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;border-radius:4px}
+.chip{font-size:9.5px;letter-spacing:.06em}
+.stats dt,.pct,.big{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.02em}
+.stats dt{font-size:44px}.big{font-size:64px}.pct{font-size:30px}
+.dim{color:#5d5d66}
+.lede{font-family:'Space Grotesk';font-size:18px}
+.lede:first-letter{font-family:'Kaushan Script';font-size:1.6em;color:var(--gold)}
+
+/* tiles: sharp squared panels with corner ticks */
+.card,.pipe li,.fc,.term,.disclosure,.claim,.stats>div{border-radius:6px}
+.card,.pipe li,.fc,.stats>div{background:linear-gradient(180deg,rgba(18,18,21,.92),rgba(8,8,10,.92));border:1px solid var(--tile-line);position:relative}
+.card:before,.pipe li:before,.fc:before,.stats>div:before{content:"";position:absolute;left:-1px;top:-1px;width:14px;height:14px;border-left:2px solid var(--gold);border-top:2px solid var(--gold);border-radius:6px 0 0 0;pointer-events:none;opacity:.8}
+.card:after,.pipe li:after{content:"";position:absolute;right:-1px;bottom:-1px;width:14px;height:14px;border-right:2px solid rgba(245,184,61,.5);border-bottom:2px solid rgba(245,184,61,.5);pointer-events:none;border-radius:0 0 6px 0}
+
+/* hero stats as tiles */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(120px,1fr));gap:10px;max-width:640px}
+.stats>div{padding:14px 16px;min-width:0}
+.stats dd{font-family:'Space Grotesk';font-size:12px}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}}
+
+/* bento pipeline */
+.pipe{grid-template-columns:repeat(4,1fr);grid-auto-rows:minmax(190px,auto);gap:12px}
+.pipe li{display:flex;flex-direction:column;justify-content:space-between;padding:22px}
+.pipe li:nth-child(1){grid-column:span 2;background:linear-gradient(135deg,rgba(245,184,61,.16),rgba(8,8,10,.95) 60%)}
+.pipe li:nth-child(4){grid-row:span 2}
+.pipe li:nth-child(5){grid-column:span 2}
+.pipe li:nth-child(7){grid-column:span 2;background:linear-gradient(135deg,rgba(8,8,10,.95) 40%,rgba(100,140,255,.14))}
+.pipe b{font-family:Anton;font-size:46px;font-weight:400;letter-spacing:.02em;color:rgba(245,184,61,.9);line-height:1}
+.pipe h3{font-family:Michroma;font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+@media(max-width:900px){.pipe{grid-template-columns:repeat(2,1fr)}.pipe li:nth-child(n){grid-column:auto;grid-row:auto}.pipe li:nth-child(1){grid-column:span 2}}
+
+/* forecast tiles */
+.forecasts{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.fc{overflow:hidden}
+.fc.open{grid-column:1/-1}
+.fc-head{display:flex;flex-direction:column;align-items:stretch;gap:14px;padding:18px;min-height:170px;justify-content:space-between}
+.fc-name b{font-size:17px}
+.fc-head .pct{order:-1;text-align:left;font-size:54px;line-height:1}
+.fc-head .chev{position:absolute;right:16px;top:14px}
+.fc-head .fc-name{order:1}.fc-head .bar{order:2}
+.fc.open .fc-head{flex-direction:row;align-items:center;min-height:0}
+.fc.open .fc-head .pct{order:0;font-size:36px;min-width:110px}.fc.open .fc-head .fc-name{order:1;min-width:200px}.fc.open .fc-head .bar{order:2;flex:1}
+.fc.open .chev{position:static}
+.fc-body{padding:2px 20px 20px}
+
+/* shock lab + other panels as tile grid */
+.term{border-radius:6px;background:#040405}
+.shock-grid{gap:12px}
+.grid2,.grid3{gap:12px}
+.tab{padding:12px 16px}
+
+/* floating tile decorations in hero */
+.hero .tilebit{position:absolute;z-index:1;pointer-events:none;border:1px solid rgba(245,184,61,.35);background:rgba(245,184,61,.05);animation:fl 7s ease-in-out infinite}
+@keyframes fl{50%{transform:translateY(-18px) rotate(8deg)}}
+.marquee-track{font-family:Anton;font-weight:400;font-size:30px;letter-spacing:.08em}
+footer{font-family:Michroma;font-size:10px;letter-spacing:.08em}
+@media(max-width:860px){h1 .ln{white-space:normal}}
