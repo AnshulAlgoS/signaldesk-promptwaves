@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SignalDesk · Sourced, calibrated, hard-to-fool AI research</title>
 <meta name="description" content="An autonomous AI research desk for Indian retail investors: live data, cited claims, manipulation resistance, risk-managed paper portfolios. Educational only.">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#FFC833">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23000'/%3E%3Cpath d='M5 21c4-10 7-10 11 0s7 10 11 0' stroke='%23f5b83d' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;700&family=Anton&family=Michroma&family=Kaushan+Script&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Oranienbaum&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
@@ -22,10 +22,10 @@
 
 <main id="top">
 <section class="hero">
-  <canvas id="gl" aria-hidden="true"></canvas><div class="floor"></div><i class="tilebit" style="width:46px;height:46px;left:52%;top:18%"></i><i class="tilebit" style="width:22px;height:22px;left:44%;top:62%;animation-delay:-2s"></i><i class="tilebit" style="width:64px;height:64px;right:6%;top:70%;animation-delay:-4s"></i><i class="tilebit" style="width:30px;height:30px;right:14%;top:14%;animation-delay:-1s"></i>
+  <canvas id="gl" aria-hidden="true"></canvas>
   <div class="wrap hero-copy">
     <p class="eyebrow"><i></i> AI RESEARCH DESK · LIVE INDIAN MARKETS · promptwaves</p>
-    <h1 aria-label="Find the signal. Ignore the noise. Every claim is checked."><span class="ln"><span class="w">Find</span> <span class="w">the</span> <span class="w glitch" data-t="signal.">signal.</span></span><span class="ln"><span class="w">Ignore</span> <span class="w">the</span> <span class="w">noise.</span></span><span class="ln"><em><span class="w">Every</span> <span class="w">claim</span> <span class="w">is</span> <span class="w">checked.</span></em></span></h1>
+    <h1 aria-label="Find the signal. Ignore the noise. Every claim is checked."><span class="ln"><span class="w">Find</span> <span class="w">the</span> <span class="w">signal.</span></span><span class="ln"><span class="w">Ignore</span> <span class="w">the</span> <span class="w">noise.</span></span><span class="ln"><em><span class="w">Every</span> <span class="w">claim</span> <span class="w">is</span> <span class="w">checked.</span></em></span></h1>
     <p class="lede">Millions of first-time investors decide from tips and hype. SignalDesk is a multi-agent research desk that cites its sources word for word, commits to honest probabilities, and refuses to be fooled by rumours or hidden instructions.</p>
     <div class="cta">
       <a class="btn gold" href="#shock">Try the Market Shock lab</a>
@@ -117,6 +117,7 @@
 </main>
 
 <footer>
+  <div class="foot-tiles"></div>
   <div class="wrap foot">
     <span>SignalDesk · built for promptwaves × jsmyn.labs · built with Claude Code · runtime model: open-weight on NVIDIA NIM</span>
     <span><a id="ghLink" href="#" target="_blank" rel="noopener">GitHub</a> · <a id="liveLink" href="#" target="_blank" rel="noopener">Live desk (Streamlit)</a></span>
@@ -126,6 +127,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="assets/tiles.js"></script>
 <script src="assets/app.js"></script>
 <script src="assets/fx3d.js"></script>
 <script src="assets/motion.js"></script>
