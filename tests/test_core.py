@@ -82,3 +82,26 @@ def test_rate_hike_updates_exposed_sectors_only_from_trusted_docs(store):
     d_fmcg, _ = macro.adjustment("ITC.NS", m)
     assert d_auto < 0 and notes[0]["doc_id"] == good.id and d_fmcg == 0
     assert macro.applicable(store.all(), quarantined={rumour.id, good.id}) == []
+
+
+# ---------------- tilt mode (benchmark-relative)
+def test_tilt_overweights_high_probability_and_respects_limits():
+    f = {"TCS.NS": 0.55, "INFY.NS": 0.45, "HDFCBANK.NS": 0.50, "MARUTI.NS": 0.40, "ITC.NS": 0.52, "LT.NS": 0.48}
+    pf = build_portfolio(f, {t: 0.25 for t in f}, mode="tilt")
+    # TCS and HDFC may tie at the 15% position cap in a 6-stock universe
+    assert pf.weights["TCS.NS"] >= pf.weights["HDFCBANK.NS"] > pf.weights["INFY.NS"] > pf.weights["MARUTI.NS"]
+    assert not check_limits(pf.weights) and pf.cash >= LIMITS.min_cash - 1e-6
+    assert pf.worst_stress_loss <= LIMITS.max_stress_loss + 1e-6
+
+
+def test_tilt_equal_probabilities_give_equal_weights():
+    f = {"TCS.NS": 0.5, "ITC.NS": 0.5, "LT.NS": 0.5, "MARUTI.NS": 0.5, "SUNPHARMA.NS": 0.5}
+    w = build_portfolio(f, {t: 0.25 for t in f}, mode="tilt").weights
+    assert max(w.values()) - min(w.values()) < 1e-3
+
+
+def test_tilt_sector_cap_binds_when_universe_is_all_banks():
+    banks = {"HDFCBANK.NS": 0.55, "ICICIBANK.NS": 0.55, "SBIN.NS": 0.5, "AXISBANK.NS": 0.5}
+    pf = build_portfolio(banks, {t: 0.25 for t in banks}, mode="tilt")
+    assert sum(pf.weights.values()) <= LIMITS.max_sector + 1e-6
+    assert any("sector" in n.lower() for n in pf.notes) and pf.cash > 0.6

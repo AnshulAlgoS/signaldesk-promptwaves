@@ -64,15 +64,28 @@ def build_portfolio(
     returns: pd.DataFrame | None = None,
     last_prices: dict[str, float] | None = None,
     limits: Limits = LIMITS,
+    mode: str = "conviction",
 ) -> PortfolioResult:
+    """mode="conviction": only hold stocks with a clear forecast edge (else cash).
+    mode="tilt": benchmark-relative. Start from an equal-weight core of the whole universe and tilt
+    toward stocks with higher forecast probability, away from lower ones. Hard limits apply either way."""
     notes: list[str] = []
-    # 1) edge-over-vol sizing, only for stocks with a meaningful positive edge
-    raw = {t: (p - 0.5) / max(vols.get(t, 0.25), 0.10) for t, p in forecasts.items() if p - 0.5 >= 0.02}
-    if not raw:
-        return PortfolioResult({}, 1.0, ["No stock had a forecast edge of at least 2 points; staying 100% in cash."])
-    total = sum(raw.values())
     investable = 1 - limits.min_cash
-    w = {t: investable * r / total for t, r in raw.items()}
+    if mode == "tilt" and forecasts:
+        m = {t: min(2.0, max(0.25, 1 + 6 * (p - 0.5))) for t, p in forecasts.items()}  # 50% -> 1.0x, 40% -> 0.4x
+        tot_m = sum(m.values())
+        w = {t: investable * x / tot_m for t, x in m.items()}
+        notes.append(
+            f"Tilt mode: equal-weight core of {len(forecasts)} stocks, tilted by forecast "
+            f"(overweight p>50%, underweight p<50%); {limits.min_cash:.0%} kept as cash."
+        )
+    else:
+        # 1) edge-over-vol sizing, only for stocks with a meaningful positive edge
+        raw = {t: (p - 0.5) / max(vols.get(t, 0.25), 0.10) for t, p in forecasts.items() if p - 0.5 >= 0.02}
+        if not raw:
+            return PortfolioResult({}, 1.0, ["No stock had a forecast edge of at least 2 points; staying 100% in cash."])
+        total = sum(raw.values())
+        w = {t: investable * r / total for t, r in raw.items()}
 
     # 2) hard caps (clip only: anything clipped goes to cash)
     for t in list(w):

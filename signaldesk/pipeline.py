@@ -152,7 +152,7 @@ def run_desk(
     rets = market.returns_frame({t: prices[t] for t in tickers if t in prices and len(prices[t])})
     pf = build_portfolio(
         {t: f["probability"] for t, f in forecasts.items()}, {t: f["volatility"] for t, f in forecasts.items()},
-        rets, {t: f["last_price"] for t, f in forecasts.items() if f["last_price"]},
+        rets, {t: f["last_price"] for t, f in forecasts.items() if f["last_price"]}, mode="tilt",
     )
     report = {
         "generated_at": time.strftime("%Y-%m-%d %H:%M:%S"), "mode": "live" if live else "cached/offline",
