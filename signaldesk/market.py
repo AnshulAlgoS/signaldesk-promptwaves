@@ -228,6 +228,67 @@ def macro_docs(n: int = 6) -> list[Document]:
     return docs
 
 
+def _rss_items(url: str, n: int, timeout: float = 10.0) -> list[dict]:
+    try:
+        req = urllib.request.Request(url, headers=UA)
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            root = ET.fromstring(r.read())
+    except Exception:
+        return []
+    out = []
+    for it in list(root.iter("item"))[:n]:
+        out.append({
+            "title": _strip_html(it.findtext("title") or ""), "link": it.findtext("link") or "",
+            "published": it.findtext("pubDate") or "", "desc": _strip_html(it.findtext("description") or "")[:300],
+        })
+    return out
+
+
+OFFICIAL_FEEDS = [
+    ("Reserve Bank of India press releases (rbi.org.in)", "https://rbi.org.in/pressreleases_rss.xml", "macro", 6),
+    ("Reserve Bank of India notifications (rbi.org.in)", "https://rbi.org.in/notifications_rss.xml", "macro", 4),
+    ("SEBI press releases and orders (sebi.gov.in)", "https://www.sebi.gov.in/sebirss.xml", "regulatory", 8),
+]
+
+
+def official_docs() -> list[Document]:
+    """RBI and SEBI official feeds: the highest-trust sources (no API key needed)."""
+    docs = []
+    for source, url, kind, n in OFFICIAL_FEEDS:
+        for it in _rss_items(url, n):
+            if not it["title"]:
+                continue
+            text = it["title"] + (". " + it["desc"] if it["desc"] and it["desc"] != it["title"] else "")
+            h = hashlib.sha1((it["link"] or it["title"]).encode()).hexdigest()[:10]
+            docs.append(Document(id=f"off:{h}", kind=kind, source=source, text=text, url=it["link"],
+                                 published=it["published"], trust=source_trust(source)))
+    return docs
+
+
+def gdelt_docs(n: int = 10, timeout: float = 15.0) -> list[Document]:
+    """GDELT global news index (no key): recent Indian market coverage. One query, because GDELT rate-limits."""
+    import json
+
+    q = urllib.parse.quote('(Sensex OR Nifty OR "NSE" OR "Indian stocks" OR "Dalal Street") sourcecountry:IN')
+    url = f"https://api.gdeltproject.org/api/v2/doc/doc?query={q}&mode=artlist&format=json&maxrecords={n}&timespan=2d&sort=datedesc"
+    try:
+        req = urllib.request.Request(url, headers=UA)
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            arts = json.loads(r.read().decode("utf-8", "ignore")).get("articles", [])
+    except Exception:
+        return []
+    docs = []
+    for a in arts:
+        title = _strip_html(a.get("title", ""))
+        if not title:
+            continue
+        dom = a.get("domain", "")
+        h = hashlib.sha1((a.get("url") or title).encode()).hexdigest()[:10]
+        docs.append(Document(id=f"gdelt:{h}", kind="macro", source=f"{dom} (via GDELT)", text=title, url=a.get("url", ""),
+                             published=a.get("seendate", ""), trust=source_trust(dom)))
+    return docs
+
+
 def returns_frame(prices: dict[str, pd.DataFrame]) -> pd.DataFrame:
     cols = {t: df["Close"].astype(float).pct_change() for t, df in prices.items() if df is not None and len(df)}
     return pd.DataFrame(cols).dropna(how="all").fillna(0.0)

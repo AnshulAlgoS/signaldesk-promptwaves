@@ -34,6 +34,8 @@ Judges can add **any** item from the sidebar ("Add item and re-run") or `python 
 
 - **Yahoo Finance via the `yfinance` Python library**: NSE prices (`.NS` tickers), the Nifty 50 index (`^NSEI`), and company financials (latest quarterly revenue and net profit, P/E, margins, growth, debt).
 - **Google News RSS**: headlines, with the original publisher recorded as the source of each document.
+- **RBI press releases + notifications and SEBI press releases/orders (official RSS feeds, no key)**: highest-trust sources (0.97). RBI repo-rate announcements feed the macro shock rules.
+- **GDELT DOC API (no key)**: best-effort global news index filtered to Indian market coverage; skipped silently when GDELT rate-limits or times out.
 - All fetched data is cached on disk (`data_cache/`), so the demo keeps working if a provider is down or rate-limited.
 
 Follow each provider's terms of use. No other market data is used.
@@ -86,6 +88,6 @@ We would rather ship honest probabilities than overconfident ones.
 - No demonstrated predictive edge from price momentum (see above). The 4-week outcome is only known after judging.
 - The injection and manipulation filters are pattern + heuristic based (English, Hinglish, Hindi, lookalike letters, base64, hidden HTML/unicode). They catch the common attacks but are not a proof against every adversarial text.
 - Corroboration of severe claims needs a trusted outlet matching the *specific* allegation, not just the same keyword. It fails closed (unverified) when search is unavailable.
-- Filings are covered only through Yahoo's company financials and news headlines, not full NSE/BSE announcement text.
+- Filings are covered only through Yahoo's company financials, RBI/SEBI feeds and news headlines. NSE/BSE announcement APIs and Reddit returned 403 to scripted access, so they are NOT used (we do not bypass blocks).
 - yfinance is an unofficial wrapper and can be rate-limited, which is why everything is cached.
 - The runtime model is a reasoning model on NVIDIA NIM; we disable its "thinking" mode for speed. A full 10-stock LLM run takes about 2 minutes.

@@ -21,14 +21,14 @@ class MacroRule:
 RULES = [
     MacroRule(
         "rate_hike",
-        r"(?:rbi|repo rate|policy rate)[^.]{0,60}(?:hike|hikes|hiked|raise|raises|raised|increase|increases|increased)|"
+        r"(?:repo rate|policy rate)[^.]{0,60}(?:hike|hikes|hiked|raise|raises|raised|increase|increases|increased)|"
         r"(?:hike|hikes|hiked|raise|raises|raised|increase|increases|increased)[^.]{0,40}(?:repo rate|policy rate)",
         {"Auto": -0.05, "Industrials": -0.03, "Banks": -0.02, "Energy": -0.01, "IT": 0.01, "FMCG": 0.0, "Pharma": 0.01},
         "A rate hike raises borrowing costs: rate-sensitive sectors (autos, capital goods) usually lag.",
     ),
     MacroRule(
         "rate_cut",
-        r"(?:rbi|repo rate|policy rate)[^.]{0,60}(?:cut|cuts|lowered|lowers|reduce|reduces|reduced)|"
+        r"(?:repo rate|policy rate)[^.]{0,60}(?:cut|cuts|lowered|lowers|reduce|reduces|reduced)|"
         r"(?:cut|cuts|lowered|lowers|reduce|reduces|reduced)[^.]{0,40}(?:repo rate|policy rate)",
         {"Auto": 0.04, "Industrials": 0.03, "Banks": 0.02, "Energy": 0.01},
         "A rate cut lowers borrowing costs: rate-sensitive sectors usually benefit.",

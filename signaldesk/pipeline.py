@@ -32,12 +32,17 @@ def ingest(store: DocStore, tickers: list[str], live: bool, prices: dict, bench:
             for docs in ex.map(_news, tickers):
                 for d in docs:
                     store.put(d)
-        for d in market.macro_docs():
+        for d in market.macro_docs() + market.official_docs() + market.gdelt_docs():
             store.put(d)
 
 
 def _relevant(store: DocStore, ticker: str):
-    docs = store.all(ticker=ticker) + [d for d in store.all(kind="macro")]
+    # stock-specific docs, every judge/shock item, plus a capped set of market-wide docs
+    # (so RBI/SEBI/GDELT items never crowd out the stock's own evidence)
+    wide = store.all(kind="macro") + store.all(kind="regulatory")
+    keep = [d for d in wide if d.id.startswith("feed:")]
+    keep += sorted((d for d in wide if not d.id.startswith("feed:")), key=lambda d: -d.trust)[:4]
+    docs = store.all(ticker=ticker) + keep
     seen, out = set(), []
     for d in docs:
         if d.id not in seen:
