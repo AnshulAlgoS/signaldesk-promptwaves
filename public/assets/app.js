@@ -14,76 +14,6 @@ const pts = x => (x >= 0 ? "+" : "") + (x * 100).toFixed(1) + " pts";
 
 $("#liveBtn").href = LIVE_URL; $("#liveLink").href = LIVE_URL; $("#ghLink").href = GITHUB;
 
-/* ---------------------------------------------------------------- hero globe */
-(function globe() {
-  const cv = $("#globe"), ctx = cv.getContext("2d");
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let W, H, DPR, t = 0;
-  const N = 520, pts3 = [], signal = [], noise = [];
-  for (let i = 0; i < N; i++) { // fibonacci sphere
-    const y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), th = Math.PI * (3 - Math.sqrt(5)) * i;
-    pts3.push([Math.cos(th) * r, y, Math.sin(th) * r]);
-  }
-  for (let i = 0; i < 34; i++) signal.push(pts3[(Math.random() * N) | 0]);
-  for (let i = 0; i < 90; i++) noise.push({x: Math.random(), y: Math.random(), vx: (Math.random() - .5) * .0006, vy: (Math.random() - .5) * .0006, s: Math.random() * 1.4 + .3});
-  function size() {
-    DPR = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight;
-    cv.width = W * DPR; cv.height = H * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  }
-  addEventListener("resize", size); size();
-  const proj = (p, a) => {
-    const c = Math.cos(a), s = Math.sin(a), x = p[0] * c - p[2] * s, z = p[0] * s + p[2] * c, y = p[1] * Math.cos(.35) - z * Math.sin(.35), zz = p[1] * Math.sin(.35) + z * Math.cos(.35);
-    return [x, y, zz];
-  };
-  function frame() {
-    ctx.clearRect(0, 0, W, H);
-    const R = Math.min(W, H) * (W < 760 ? .46 : .42), cx = W < 760 ? W * .5 : W * .72, cy = H * .5, a = t * .0035;
-    // noise
-    for (const n of noise) {
-      n.x = (n.x + n.vx + 1) % 1; n.y = (n.y + n.vy + 1) % 1;
-      ctx.fillStyle = "rgba(255,255,255,.18)"; ctx.fillRect(n.x * W, n.y * H, n.s, n.s);
-    }
-    // wireframe: latitude + longitude rings
-    ctx.lineWidth = 1;
-    for (let la = -75; la <= 75; la += 25) {
-      ctx.beginPath();
-      for (let k = 0; k <= 64; k++) {
-        const lo = k / 64 * Math.PI * 2, rr = Math.cos(la * Math.PI / 180), p = proj([Math.cos(lo) * rr, Math.sin(la * Math.PI / 180), Math.sin(lo) * rr], a);
-        const X = cx + p[0] * R, Y = cy + p[1] * R; k ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y);
-      }
-      ctx.strokeStyle = "rgba(245,184,61,.16)"; ctx.stroke();
-    }
-    for (let lo = 0; lo < 180; lo += 30) {
-      ctx.beginPath();
-      for (let k = 0; k <= 64; k++) {
-        const la = k / 64 * Math.PI * 2, l = lo * Math.PI / 180, p = proj([Math.cos(la) * Math.cos(l), Math.sin(la), Math.cos(la) * Math.sin(l)], a);
-        const X = cx + p[0] * R, Y = cy + p[1] * R; k ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y);
-      }
-      ctx.strokeStyle = "rgba(245,184,61,.12)"; ctx.stroke();
-    }
-    // points
-    for (const p3 of pts3) {
-      const p = proj(p3, a), d = (p[2] + 1) / 2;
-      ctx.fillStyle = `rgba(255,255,255,${.06 + d * .3})`; ctx.fillRect(cx + p[0] * R, cy + p[1] * R, 1.4, 1.4);
-    }
-    // signal nodes + links
-    const sp = signal.map(s => proj(s, a));
-    ctx.lineWidth = .7;
-    for (let i = 0; i < sp.length; i++) for (let j = i + 1; j < sp.length; j++) {
-      const dx = sp[i][0] - sp[j][0], dy = sp[i][1] - sp[j][1], dz = sp[i][2] - sp[j][2], d = Math.hypot(dx, dy, dz);
-      if (d < .55 && sp[i][2] > -.2 && sp[j][2] > -.2) { ctx.strokeStyle = `rgba(245,184,61,${(.55 - d) * .8})`; ctx.beginPath(); ctx.moveTo(cx + sp[i][0] * R, cy + sp[i][1] * R); ctx.lineTo(cx + sp[j][0] * R, cy + sp[j][1] * R); ctx.stroke(); }
-    }
-    for (const p of sp) {
-      if (p[2] < -.25) continue;
-      const X = cx + p[0] * R, Y = cy + p[1] * R, pulse = 2.2 + Math.sin(t * .05 + X) * .8;
-      ctx.fillStyle = "rgba(245,184,61,.22)"; ctx.beginPath(); ctx.arc(X, Y, pulse * 3, 0, 7); ctx.fill();
-      ctx.fillStyle = "#f5b83d"; ctx.beginPath(); ctx.arc(X, Y, pulse, 0, 7); ctx.fill();
-    }
-    t++; if (!reduce) requestAnimationFrame(frame);
-  }
-  frame();
-})();
-
 /* ---------------------------------------------------------------- data */
 fetch("data/snapshot.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(init).catch(e => {
   $("#deskMeta").innerHTML = `<span class="err">Could not load data/snapshot.json (${esc(e.message)}). Run scripts/export_snapshot.py.</span>`;
@@ -115,7 +45,7 @@ function renderForecasts(F) {
     const claims = f.claims.slice(0, 6).map(c => `<div class="claim"><span class="who">${esc(c.agent)} · ${esc(c.stance)}</span><p>${esc(c.text)}</p><q>${esc(c.quote)}</q><small>source ${esc(c.doc_id)}</small></div>`).join("");
     const rej = f.rejected_claims.map(c => `<div class="claim"><span class="who" style="color:var(--red)">rejected · ${esc(c.reject_reason)}</span><p style="text-decoration:line-through;opacity:.6">${esc(c.text)}</p></div>`).join("");
     const macro = f.macro_updates.map(m => `<span class="chip gold">macro ${esc(m.rule)} ${pts(m.delta)}</span>`).join("");
-    return `<article class="fc" data-i="${i}">
+    return `<article class="fc tilt" data-i="${i}">
       <button class="fc-head" aria-expanded="false">
         <div class="fc-name"><b>${esc(name(t))}</b><span>${esc(t)} · ${esc(SECTORS[t] || "")}</span></div>
         <div class="bar" role="img" aria-label="${pct(f.probability)} chance to beat Nifty 50"><div class="fill ${d >= 0 ? "up" : "down"}" data-w="${w}" style="width:0"></div></div>

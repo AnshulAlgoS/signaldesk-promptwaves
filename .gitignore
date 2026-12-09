@@ -7,3 +7,4 @@ data_cache/
 *.egg-info/
 .DS_Store
 .streamlit/secrets.toml
+.vercel
