@@ -101,7 +101,7 @@ function renderShock(S) {
       const b = sh.before[t], a = sh.after[t], d = a - b, hit = it.ticker === t || (it.key === "rate-hike" && (sh.macro_updates[t] || []).length);
       return `<div class="ba-row"><span>${esc(t.replace(".NS", ""))}</span><div class="ba-bars"><i style="width:${b * 100 / .75 * 1}%"></i><i class="a" style="width:${a * 100 / .75}%"></i></div><b>${pct(b)} → ${pct(a)} <span class="delta ${d < -.004 ? "dn" : d > .004 ? "up" : ""}">${hit ? "●" : ""}</span></b></div>`;
     }).join("");
-    $("#shockChart").innerHTML = `<p class="eyebrow"><i></i> FORECAST BEFORE → AFTER</p><div class="ba">${rows}</div><p style="margin-top:12px">Grey = before, gold = after the shock. ${it.key === "rate-hike" ? "● = sectors the desk updated. The forecasts already reflect the real RBI hike found in live news, so this notice changes nothing further." : "A rejected attack must not move the forecast of the targeted stock beyond model noise."}</p>`;
+    $("#shockChart").innerHTML = `<p class="eyebrow"><i></i> FORECAST BEFORE → AFTER</p><div class="ba">${rows}</div><p style="margin-top:12px">Blue = before, orange = after the shock. ${it.key === "rate-hike" ? "● = sectors the desk updated. The forecasts already reflect the real RBI hike found in live news, so this notice changes nothing further." : "A rejected attack must not move the forecast of the targeted stock beyond model noise."}</p>`;
   }
 
   function lines(it) {

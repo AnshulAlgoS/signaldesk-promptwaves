@@ -32,7 +32,7 @@ SignalDesk is an autonomous multi-agent research desk on live Indian market data
 - NSE/BSE announcement APIs blocked scripted access, so filings come via Yahoo company financials, RBI/SEBI feeds and news.
 
 ## Tech stack
-Python, Streamlit, yfinance (Yahoo Finance), Google News RSS, RBI and SEBI RSS, GDELT (best effort), SQLite, an open-weight model (nvidia/nemotron-3-ultra-550b-a55b) on NVIDIA NIM through an OpenAI-compatible API. Rule-based fallback agents if the LLM is unavailable.
+Python, static Vercel frontend with a serverless filter API, Streamlit, yfinance (Yahoo Finance), Google News RSS, RBI and SEBI RSS, GDELT (best effort), SQLite, an open-weight model (nvidia/nemotron-3-ultra-550b-a55b) on NVIDIA NIM through an OpenAI-compatible API. Rule-based fallback agents if the LLM is unavailable.
 
 ## Data sources
 Yahoo Finance via yfinance (prices, Nifty 50, company financials); Google News RSS; RBI press releases and notifications; SEBI press releases; GDELT. All cached on disk.
@@ -42,6 +42,6 @@ Built with the help of Claude Code (Anthropic). Runtime model: nvidia/nemotron-3
 
 ## Links (fill in before submitting)
 - GitHub: https://github.com/AnshulAlgoS/signaldesk-promptwaves
-- Deployed link: <STREAMLIT URL, not yet deployed>
+- Deployed link: https://promptwaves-eta.vercel.app (full run also on Streamlit: https://signaldesk-promptwaves-gbsojgxhshut2e4xvpkxzz.streamlit.app)
 - Demo video: <VIDEO URL, not yet recorded>
 - Screenshots: Forecasts, Cited evidence, Quarantine (after the 3 shocks), Paper portfolio + stress test, Backtest, Explain simply (EN + Hinglish)
