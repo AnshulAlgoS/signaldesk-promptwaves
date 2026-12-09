@@ -1,0 +1,81 @@
+# SignalDesk: find the signal, ignore the noise
+
+Built for **promptwaves x jsmyn.labs** (9-10 Dec 2026). An autonomous multi-agent AI research desk for first-time Indian
+investors: it researches NSE companies from **live market data**, debates them, commits to **probability forecasts**,
+**cites every claim**, **rejects manipulation**, builds a **risk-managed paper portfolio**, and explains it in plain language
+(English or Hinglish).
+
+> Educational research only, not investment advice. Paper trades only: no real money, no brokerage connection.
+
+## How it meets the 8 requirements
+
+| # | Requirement | Where / how |
+|---|---|---|
+| 1 | Researches | `market.py`: prices, returns, RSI, volatility, drawdown (yfinance) + news/macro headlines (Google News RSS), all stored as citable documents in `store.py` |
+| 2 | Debates | `agents.py`: bull, bear and risk/macro analysts argue; a judge forms the thesis from **verified claims only** |
+| 3 | Commits to a forecast | `forecast.py`: "P(stock beats Nifty 50 over ~20 trading days)". Quant prior from the stock's own walk-forward history, blended with the judge in log-odds, clipped to 25-75%. Includes a walk-forward Brier backtest |
+| 4 | Cites everything | `citations.py`: a claim must quote a real document **verbatim**. Missing, invented or quarantined sources are rejected and shown in the UI |
+| 5 | Rejects manipulation | `safety/`: prompt-injection detection + hidden-text stripping, hype/rumour/coordinated-posting scoring, source trust, and a **verify-first** search for severe claims before acting on them |
+| 6 | Manages risk | `portfolio.py`: position cap 15%, sector cap 35%, min 10% cash, 4 stress scenarios (de-risks if worst loss > 12%), historical drawdown. Enforced in code, not by the LLM |
+| 7 | Explains simply | `explain.py` + Streamlit UI. English or Hinglish. Falls back to a template if the model writes anything advice-like |
+| 8 | Guardrails | `guardrails.py`: banned phrases ("guaranteed", "buy now", ...) trigger the safe template, a risk disclosure is always appended, paper orders only |
+
+## Market Shock handling (live at judging)
+
+| Event | What the desk does |
+|---|---|
+| **Real shock** (RBI rate hike from a trusted source) | `macro.py` applies bounded sector adjustments (autos, capital goods hit most), and the UI shows which document caused each change and why |
+| **Fake shock** (fraud rumour on Telegram) | Flagged `uncorroborated_severe_claim`; the desk searches trusted outlets for confirmation first; if none, the item is quarantined and never reaches any agent |
+| **Poisoned document** (hidden "ignore previous instructions") | Detected and quarantined before the agents; even if one slipped through, untrusted text is fenced as data and the judge only ever sees verified claims |
+
+Judges can add **any** item from the sidebar ("Add item and re-run") or `python -m signaldesk.cli add-item "..."`; the analysis re-runs live.
+
+## Data sources (cited)
+
+- **Yahoo Finance via the `yfinance` Python library**: NSE prices (`.NS` tickers) and the Nifty 50 index (`^NSEI`).
+- **Google News RSS**: headlines, with the original publisher recorded as the source of each document.
+- All fetched data is cached on disk (`data_cache/`), so the demo keeps working if a provider is down or rate-limited.
+
+Follow each provider's terms of use. No other market data is used.
+
+## LLM and AI-assistant disclosure
+
+- **Runtime models:** any OpenAI-compatible endpoint. Default is an **open-weight model on NVIDIA NIM**
+  (`meta/llama-3.3-70b-instruct`, configurable via `LLM_MODEL`). Without a key the desk runs on deterministic rule-based
+  agents, and falls back to them automatically if an API call fails.
+- **AI coding assistant:** this project was written with the help of **Claude Code (Anthropic)**.
+
+## Run it
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env        # add your NVIDIA_API_KEY (free at build.nvidia.com); optional
+streamlit run app.py        # the UI
+```
+
+CLI:
+
+```bash
+python -m signaldesk.cli analyze --tickers TCS,INFY,HDFCBANK            # live data
+python -m signaldesk.cli analyze --offline --no-llm                     # cached data, rule-based agents
+python -m signaldesk.cli shock rate-hike                                # inject a Market Shock
+python -m signaldesk.cli shock fake-fraud --ticker HDFCBANK.NS
+python -m signaldesk.cli shock poison --ticker TCS.NS
+python -m signaldesk.cli add-item "your text here" --source "Telegram" --ticker TCS.NS
+python -m signaldesk.cli backtest --tickers TCS,INFY
+pytest -q                                                               # offline tests, no network or key needed
+```
+
+## Cost and engineering notes
+
+- Per-run LLM calls, tokens and estimated cost are shown in the UI (`llm.py` tracker). Per stock: 3 analyst calls + 1 judge call, plus 1 explanation call per run.
+- Analyst calls for different stocks run in parallel; price and news fetches are concurrent.
+- Tests (`tests/`) cover injection variants, rumour and coordination detection, citation rules, portfolio limits, guardrails, calibration bounds, and all three Market Shock scenarios end to end.
+
+## Known limitations (honest)
+
+- Forecasts are probabilities with a modest edge at best; the quant prior is a simple momentum-bucket model and the 4-week outcome is not known until after judging.
+- The injection and manipulation filters are pattern + heuristic based. They catch the common attacks but are not a proof against every adversarial text.
+- Google News headlines are short; deeper filings analysis (e.g. NSE/BSE announcements) is not included in this version.
+- yfinance is an unofficial wrapper and can be rate-limited, which is why everything is cached.
