@@ -72,7 +72,7 @@
       sec.append(tl, br);
     });
     const wall = document.querySelector(".wall"); if (wall) ["diamond","butterfly","circle","starOrange","circle","diamond","butterfly","star","starOrange"].forEach(k => wall.appendChild(tile(k)));
-    const logo = document.querySelector(".logo"); if (logo) { logo.textContent = ""; logo.appendChild(tile("starOrange")); }
+    const logo = document.querySelector(".logo"); if (logo) { logo.textContent = ""; const im = document.createElement("img"); im.src = "assets/logo.svg"; im.alt = ""; im.width = im.height = 38; logo.appendChild(im); }
     const ft = document.querySelector(".foot-tiles"); if (ft) TYPES.concat(TYPES).forEach(t => ft.appendChild(tile(t)));
     document.querySelectorAll(".pipe li b").forEach((b, i) => { const t = tile(TYPES[i % 5]); t.classList.add("mini"); b.before(t); });
   }

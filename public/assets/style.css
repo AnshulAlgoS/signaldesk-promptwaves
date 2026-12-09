@@ -22,7 +22,7 @@ main>section:nth-of-type(even){--band:var(--yellow)}
 /* nav */
 .nav{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px max(16px,calc((100vw - 1120px)/2 + 20px));background:var(--cream);border-bottom:3px solid var(--navy)}
 .brand{display:flex;align-items:center;gap:10px;font:700 17px Inter;letter-spacing:-.01em}
-.logo{display:block;width:34px;height:34px}.logo .tile{width:34px;height:34px;border:2px solid var(--navy)}
+.logo{display:block;width:38px;height:38px}.logo img{display:block;width:38px;height:38px}
 .tag{font:700 10px Inter;letter-spacing:.14em;background:var(--orange);color:var(--navy);padding:4px 8px}
 .nav nav{display:flex;gap:6px}
 .nav nav a{font:600 13px Inter;padding:8px 12px;color:var(--navy);transition:.15s}
