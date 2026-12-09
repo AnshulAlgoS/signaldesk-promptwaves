@@ -1,6 +1,4 @@
-import numpy as np
-
-from signaldesk import forecast, guardrails, macro, feed
+from signaldesk import feed, forecast, guardrails, macro
 from signaldesk.citations import Claim, verify_all
 from signaldesk.config import LIMITS
 from signaldesk.portfolio import build_portfolio, check_limits
@@ -9,7 +7,11 @@ from signaldesk.store import Document
 
 # ---------------- citations
 def test_citation_rules(store):
-    store.put(Document("d1", "news", "Mint", "HDFC Bank posts net profit of Rs 17,000 crore.", ticker="HDFCBANK.NS", trust=0.8))
+    store.put(
+        Document(
+            "d1", "news", "Mint", "HDFC Bank posts net profit of Rs 17,000 crore.", ticker="HDFCBANK.NS", trust=0.8
+        )
+    )
     store.put(Document("q1", "feed", "Telegram", "Pump it to the moon guaranteed returns", trust=0.2))
     claims = [
         Claim("profit up", "d1", "net profit of Rs 17,000 crore", "bull"),  # good
@@ -43,7 +45,14 @@ def test_brier_and_backtest_no_lookahead(prices, bench):
 
 # ---------------- portfolio
 def test_portfolio_limits_hold():
-    forecasts = {"HDFCBANK.NS": 0.74, "ICICIBANK.NS": 0.74, "SBIN.NS": 0.74, "AXISBANK.NS": 0.74, "TCS.NS": 0.6, "ITC.NS": 0.42}
+    forecasts = {
+        "HDFCBANK.NS": 0.74,
+        "ICICIBANK.NS": 0.74,
+        "SBIN.NS": 0.74,
+        "AXISBANK.NS": 0.74,
+        "TCS.NS": 0.6,
+        "ITC.NS": 0.42,
+    }
     vols = {t: 0.25 for t in forecasts}
     pf = build_portfolio(forecasts, vols)
     assert not check_limits(pf.weights)
@@ -74,7 +83,9 @@ def test_guardrails_replace_advice_and_append_disclosure():
 
 # ---------------- macro shock
 def test_rate_hike_updates_exposed_sectors_only_from_trusted_docs(store):
-    good = feed.add_item(store, "RBI raises the repo rate by 25 basis points.", "Reserve Bank of India (rbi.org.in)", kind="macro")
+    good = feed.add_item(
+        store, "RBI raises the repo rate by 25 basis points.", "Reserve Bank of India (rbi.org.in)", kind="macro"
+    )
     rumour = feed.add_item(store, "RBI raises repo rate by 100 bps, Telegram forward", "Telegram", kind="macro")
     m = macro.applicable(store.all(), quarantined={rumour.id})
     assert [d.id for _, d in m] == [good.id]

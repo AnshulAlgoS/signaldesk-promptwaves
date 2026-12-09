@@ -1,6 +1,7 @@
 """Macro shock rules. A TRUSTED, non-quarantined document reporting a policy shock shifts the
 forecast of exposed sectors by a bounded amount, and the UI shows exactly why.
 (Deltas are probability points on the 'beats Nifty' forecast; deliberately small and bounded.)"""
+
 from __future__ import annotations
 
 import re
@@ -12,6 +13,8 @@ from .store import Document
 
 @dataclass
 class MacroRule:
+    """A trusted macro event pattern and its per-sector effect."""
+
     name: str
     pattern: str
     effects: dict[str, float]  # sector -> probability delta
@@ -37,6 +40,7 @@ RULES = [
 
 
 def applicable(docs: list[Document], quarantined: set[str]) -> list[tuple[MacroRule, Document]]:
+    """Find macro rules triggered by trusted, non-quarantined documents."""
     out = []
     for d in docs:
         if d.id in quarantined or d.trust < 0.7:
@@ -49,6 +53,7 @@ def applicable(docs: list[Document], quarantined: set[str]) -> list[tuple[MacroR
 
 
 def adjustment(ticker: str, matches: list[tuple[MacroRule, Document]]) -> tuple[float, list[dict]]:
+    """Net log-odds shift for a ticker and the notes naming the documents that caused it."""
     sector = sector_of(ticker)
     delta, notes = 0.0, []
     seen = set()

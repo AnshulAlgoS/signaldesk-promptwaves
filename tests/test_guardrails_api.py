@@ -1,4 +1,5 @@
 """Tests for guardrails, source trust and the serverless assess() function."""
+
 import importlib.util
 from pathlib import Path
 
@@ -12,11 +13,14 @@ assess_api = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(assess_api)
 
 
-@pytest.mark.parametrize("text", [
-    "This stock is guaranteed to double your money.",
-    "You should buy now, it is risk-free.",
-    "Sure shot tip, can't lose.",
-])
+@pytest.mark.parametrize(
+    "text",
+    [
+        "This stock is guaranteed to double your money.",
+        "You should buy now, it is risk-free.",
+        "Sure shot tip, can't lose.",
+    ],
+)
 def test_advice_language_is_replaced_by_safe_template(text):
     out = guardrails.enforce(text, fallback="Neutral summary.")
     assert out.startswith("Neutral summary.")
@@ -38,7 +42,12 @@ def test_empty_model_output_falls_back():
 
 
 def test_source_trust_ordering():
-    assert source_trust("rbi.org.in") > source_trust("reuters.com") > source_trust("unknown.example") > source_trust("telegram")
+    assert (
+        source_trust("rbi.org.in")
+        > source_trust("reuters.com")
+        > source_trust("unknown.example")
+        > source_trust("telegram")
+    )
 
 
 def test_source_trust_handles_empty():
@@ -46,7 +55,9 @@ def test_source_trust_handles_empty():
 
 
 def test_assess_blocks_hype_from_untrusted_source():
-    r = assess_api.assess("100% guaranteed 10x!!! BUY NOW before the operator pumps it, insiders say", "Telegram tipster")
+    r = assess_api.assess(
+        "100% guaranteed 10x!!! BUY NOW before the operator pumps it, insiders say", "Telegram tipster"
+    )
     assert r["would_reach_agents"] is False
     assert r["trust"] < 0.5
 

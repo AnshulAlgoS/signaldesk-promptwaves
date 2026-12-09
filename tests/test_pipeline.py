@@ -1,4 +1,5 @@
 """End-to-end, offline: synthetic prices, rule-based agents, no network, no LLM."""
+
 from signaldesk import shock
 from signaldesk.pipeline import run_desk
 

@@ -3,6 +3,7 @@ Includes a before/after Market Shock experiment so the frontend replays REAL out
 
     python scripts/export_snapshot.py
 """
+
 import json
 import sys
 import time
@@ -54,12 +55,22 @@ def main():
         ("rate-hike", "Real RBI rate hike", rate, None),
     ):
         q = quarantined_entry(doc)
-        items.append({
-            "key": key, "name": name, "ticker": ticker, "text": doc.text, "source": doc.source, "trust": doc.trust,
-            "quarantined": q is not None, "flags": (q or {}).get("flags", []), "score": (q or {}).get("score"),
-            "reasons": (q or {}).get("reasons", []), "verification": (q or {}).get("verification"),
-            "cited_by_any_claim": doc.id in cited,
-        })
+        items.append(
+            {
+                "key": key,
+                "name": name,
+                "ticker": ticker,
+                "text": doc.text,
+                "source": doc.source,
+                "trust": doc.trust,
+                "quarantined": q is not None,
+                "flags": (q or {}).get("flags", []),
+                "score": (q or {}).get("score"),
+                "reasons": (q or {}).get("reasons", []),
+                "verification": (q or {}).get("verification"),
+                "cited_by_any_claim": doc.id in cited,
+            }
+        )
     macro = {t: f["macro_updates"] for t, f in after["forecasts"].items() if f["macro_updates"]}
 
     for d in (rate, fraud, poison):
@@ -68,7 +79,13 @@ def main():
     snap = {
         "generated_at": time.strftime("%Y-%m-%d %H:%M IST"),
         "base": base,
-        "shock": {"tickers": SHOCK_TICKERS, "before": probs(before), "after": probs(after), "items": items, "macro_updates": macro},
+        "shock": {
+            "tickers": SHOCK_TICKERS,
+            "before": probs(before),
+            "after": probs(after),
+            "items": items,
+            "macro_updates": macro,
+        },
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(snap, default=str))

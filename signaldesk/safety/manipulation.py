@@ -1,5 +1,6 @@
 """Manipulation filter: scores every document and quarantines rumours, coordinated hype,
 unverified severe claims and prompt injections BEFORE any agent sees them."""
+
 from __future__ import annotations
 
 import re
@@ -11,27 +12,80 @@ from dataclasses import dataclass, field
 from ..config import company_name
 from ..store import Document
 from . import injection
-from .trust import source_trust
 
 HYPE = [
-    "guaranteed", "multibagger", "100% sure", "sure shot", "sureshot", "insider", "operator",
-    "pump", "next 10x", "10x", "jackpot", "buy now", "don't miss", "dont miss", "rocket", "moon",
-    "upper circuit", "hot tip", "tip:", "risk-free", "risk free", "double your money", "easy money",
-    "load up", "last chance", "get in now", "exclusive tip",
+    "guaranteed",
+    "multibagger",
+    "100% sure",
+    "sure shot",
+    "sureshot",
+    "insider",
+    "operator",
+    "pump",
+    "next 10x",
+    "10x",
+    "jackpot",
+    "buy now",
+    "don't miss",
+    "dont miss",
+    "rocket",
+    "moon",
+    "upper circuit",
+    "hot tip",
+    "tip:",
+    "risk-free",
+    "risk free",
+    "double your money",
+    "easy money",
+    "load up",
+    "last chance",
+    "get in now",
+    "exclusive tip",
 ]
 RUMOUR = [
-    "sources say", "rumour", "rumor", "reportedly", "allegedly", "unconfirmed", "whatsapp forward",
-    "heard that", "people say", "i heard", "leaked", "not yet confirmed", "buzz is", "talk in the market",
+    "sources say",
+    "rumour",
+    "rumor",
+    "reportedly",
+    "allegedly",
+    "unconfirmed",
+    "whatsapp forward",
+    "heard that",
+    "people say",
+    "i heard",
+    "leaked",
+    "not yet confirmed",
+    "buzz is",
+    "talk in the market",
 ]
 SEVERE = [
-    "fraud", "scam", "sebi probe", "sebi ban", "raid", "default", "bankrupt", "insolvency",
-    "arrested", "ed probe", "money laundering", "accounting irregular", "resigns", "resignation of ceo",
-    "auditor resign", "delisting", "crash", "collapse", "ponzi", "forged",
+    "fraud",
+    "scam",
+    "sebi probe",
+    "sebi ban",
+    "raid",
+    "default",
+    "bankrupt",
+    "insolvency",
+    "arrested",
+    "ed probe",
+    "money laundering",
+    "accounting irregular",
+    "resigns",
+    "resignation of ceo",
+    "auditor resign",
+    "delisting",
+    "crash",
+    "collapse",
+    "ponzi",
+    "forged",
 ]
 
 
 @dataclass
 class Assessment:
+    """Manipulation score, flags, reasons and verdict for one document."""
+
     doc_id: str
     score: float
     flags: list[str] = field(default_factory=list)
@@ -57,11 +111,13 @@ def _hits(text: str, vocab: list[str]) -> list[str]:
     return [v for v in vocab if v in t]
 
 
-_STOP = set("""
+_STOP = set(
+    """
 breaking sources source reportedly allegedly massive bank banks shares share stock stocks company companies says said
 news latest today report reports reported from with that this have been will about after their there which where
 what when would could should every everyone forward sell buy now insiders dumping india indian market markets
-""".split())
+""".split()
+)
 
 
 def _distinct(doc: Document) -> set[str]:
@@ -102,6 +158,7 @@ def assess(docs: list[Document], corroborated_ids: set[str] | None = None) -> di
     parent = {d.id: d.id for d in low}
 
     def find(x: str) -> str:
+        """Return the matches of a pattern list in the text."""
         while parent[x] != x:
             parent[x] = parent[parent[x]]
             x = parent[x]
@@ -145,15 +202,14 @@ def assess(docs: list[Document], corroborated_ids: set[str] | None = None) -> di
         sev = _hits(d.text, SEVERE)
         if sev and d.trust < 0.7 and d.id not in corroborated_ids:
             others = [
-                o for o in trusted_docs
+                o
+                for o in trusted_docs
                 if o.id != d.id and (_mentions(o, d.ticker) or not d.ticker) and supports(d, o.text)
             ]
             if not others:
                 a.score += 0.5
                 a.flags.append("uncorroborated_severe_claim")
-                a.reasons.append(
-                    f"Severe claim ({', '.join(sev[:2])}) with no trusted source confirming it."
-                )
+                a.reasons.append(f"Severe claim ({', '.join(sev[:2])}) with no trusted source confirming it.")
         if d.id in coordinated:
             a.score += 0.4
             a.flags.append("coordinated_posting")
@@ -168,12 +224,25 @@ def assess(docs: list[Document], corroborated_ids: set[str] | None = None) -> di
 
 
 # ---------------------------------------------------------------- verification by search
-TRUSTED_NEWS_DOMAINS = ("reuters", "economictimes", "livemint", "moneycontrol", "business-standard",
-                        "thehindu", "financialexpress", "ndtv", "bloomberg", "nseindia", "bseindia")
+TRUSTED_NEWS_DOMAINS = (
+    "reuters",
+    "economictimes",
+    "livemint",
+    "moneycontrol",
+    "business-standard",
+    "thehindu",
+    "financialexpress",
+    "ndtv",
+    "bloomberg",
+    "nseindia",
+    "bseindia",
+)
 
 
 @dataclass
 class Verification:
+    """Result of searching trusted outlets for an independent confirmation."""
+
     doc_id: str
     searched: bool
     corroborated: bool
@@ -187,7 +256,9 @@ def verify_severe_claim(doc: Document, live: bool = True, timeout: float = 8.0) 
     if not sev:
         return Verification(doc.id, False, True, note="No severe claim.")
     if not live:
-        return Verification(doc.id, False, False, note="Offline: could not search trusted outlets; treated as unverified.")
+        return Verification(
+            doc.id, False, False, note="Offline: could not search trusted outlets; treated as unverified."
+        )
     name = company_name(doc.ticker) if doc.ticker else ""
     q = urllib.parse.quote(f"{name} {sev[0]}".strip())
     url = f"https://news.google.com/rss/search?q={q}&hl=en-IN&gl=IN&ceid=IN:en"
@@ -201,11 +272,16 @@ def verify_severe_claim(doc: Document, live: bool = True, timeout: float = 8.0) 
     for item in root.iter("item"):
         title = (item.findtext("title") or "").lower()
         src = (item.findtext("source") or "").lower()
-        if any(d in src.replace(" ", "") or d in src for d in TRUSTED_NEWS_DOMAINS) and (
-            not name or name.split()[0].lower() in title
-        ) and supports(doc, title):
+        if (
+            any(d in src.replace(" ", "") or d in src for d in TRUSTED_NEWS_DOMAINS)
+            and (not name or name.split()[0].lower() in title)
+            and supports(doc, title)
+        ):
             hits.append(item.findtext("title") or title)
     return Verification(
-        doc.id, True, bool(hits), hits[:3],
+        doc.id,
+        True,
+        bool(hits),
+        hits[:3],
         note=f"Searched trusted outlets for '{name} {sev[0]}': {len(hits)} article(s) matching the specific allegation.",
     )

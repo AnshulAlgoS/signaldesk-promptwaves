@@ -1,4 +1,5 @@
 """Command line: python -m signaldesk.cli <analyze|add-item|shock|backtest|ui> ..."""
+
 from __future__ import annotations
 
 import argparse
@@ -18,6 +19,7 @@ def _tickers(s: str | None) -> list[str]:
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Command-line entry point: run the desk and print or save the report."""
     ap = argparse.ArgumentParser(prog="signaldesk")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
@@ -53,9 +55,11 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         print(f"\n=== SignalDesk | {r['mode']} | LLM {'on' if r['llm']['enabled'] else 'off'} | {r['seconds']}s ===")
         for t, f in r["forecasts"].items():
-            print(f"{t:14s} P(beat Nifty, {f['horizon_days']}d) = {f['probability']:.0%}  "
-                  f"(prior {f['quant_prior']:.0%})  claims ok/rejected {len(f['claims'])}/{len(f['rejected_claims'])}  "
-                  f"quarantined {len(f['quarantined'])}")
+            print(
+                f"{t:14s} P(beat Nifty, {f['horizon_days']}d) = {f['probability']:.0%}  "
+                f"(prior {f['quant_prior']:.0%})  claims ok/rejected {len(f['claims'])}/{len(f['rejected_claims'])}  "
+                f"quarantined {len(f['quarantined'])}"
+            )
         p = r["portfolio"]
         print("\nPaper portfolio:", {k: f"{v:.1%}" for k, v in p["weights"].items()}, f"cash {p['cash']:.1%}")
         print("Worst stress loss:", f"{p['worst_stress_loss']:.1%}", "| limit violations:", p["violations"] or "none")
@@ -82,7 +86,16 @@ def main(argv: list[str] | None = None) -> int:
                 print(t, "no data")
                 continue
             bt = forecast.backtest(df["Close"], bench["Close"])
-            print(t, bt["n"], "origins | Brier", bt["brier"], "vs coin-flip", bt["brier_coinflip"], "vs base-rate", bt["brier_base_rate"])
+            print(
+                t,
+                bt["n"],
+                "origins | Brier",
+                bt["brier"],
+                "vs coin-flip",
+                bt["brier_coinflip"],
+                "vs base-rate",
+                bt["brier_base_rate"],
+            )
         return 0
 
     if args.cmd == "ui":

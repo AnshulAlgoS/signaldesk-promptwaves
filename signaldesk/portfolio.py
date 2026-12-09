@@ -1,5 +1,6 @@
 """Risk-managed PAPER portfolio. Limits are enforced in code; the LLM never sizes positions.
 No real money, no brokerage connection: output is a list of paper orders only."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -20,6 +21,8 @@ SCENARIOS: dict[str, dict[str, float]] = {
 
 @dataclass
 class PortfolioResult:
+    """Weights, cash, stress results and limit checks for the paper portfolio."""
+
     weights: dict[str, float]
     cash: float
     notes: list[str] = field(default_factory=list)
@@ -32,6 +35,7 @@ class PortfolioResult:
 
 
 def check_limits(weights: dict[str, float], limits: Limits = LIMITS) -> list[str]:
+    """Return any violations of position, sector and cash limits."""
     v = []
     for t, w in weights.items():
         if w > limits.max_position + 1e-9:
@@ -55,6 +59,7 @@ def _scenario_loss(weights: dict[str, float], shocks: dict[str, float]) -> float
 
 
 def stress_test(weights: dict[str, float]) -> list[dict]:
+    """Estimate portfolio loss under each stress scenario."""
     return [{"scenario": n, "portfolio_loss": round(_scenario_loss(weights, s), 4)} for n, s in SCENARIOS.items()]
 
 
@@ -83,7 +88,9 @@ def build_portfolio(
         # 1) edge-over-vol sizing, only for stocks with a meaningful positive edge
         raw = {t: (p - 0.5) / max(vols.get(t, 0.25), 0.10) for t, p in forecasts.items() if p - 0.5 >= 0.02}
         if not raw:
-            return PortfolioResult({}, 1.0, ["No stock had a forecast edge of at least 2 points; staying 100% in cash."])
+            return PortfolioResult(
+                {}, 1.0, ["No stock had a forecast edge of at least 2 points; staying 100% in cash."]
+            )
         total = sum(raw.values())
         w = {t: investable * r / total for t, r in raw.items()}
 
@@ -108,7 +115,9 @@ def build_portfolio(
     worst = max(s["portfolio_loss"] for s in stress)
     if worst > limits.max_stress_loss:
         f = limits.max_stress_loss / worst
-        notes.append(f"Worst stress loss {worst:.1%} > limit {limits.max_stress_loss:.0%}: scaled all positions by {f:.2f}.")
+        notes.append(
+            f"Worst stress loss {worst:.1%} > limit {limits.max_stress_loss:.0%}: scaled all positions by {f:.2f}."
+        )
         w = {t: x * f for t, x in w.items()}
         stress = stress_test(w)
         worst = max(s["portfolio_loss"] for s in stress)
@@ -132,8 +141,14 @@ def build_portfolio(
     for t, x in sorted(w.items(), key=lambda kv: -kv[1]):
         notional = x * limits.virtual_capital
         px = (last_prices or {}).get(t)
-        res.orders.append({
-            "ticker": t, "side": "BUY (PAPER)", "weight": x, "notional_inr": round(notional, 0),
-            "qty": int(notional // px) if px else None, "sector": sector_of(t),
-        })
+        res.orders.append(
+            {
+                "ticker": t,
+                "side": "BUY (PAPER)",
+                "weight": x,
+                "notional_inr": round(notional, 0),
+                "qty": int(notional // px) if px else None,
+                "sector": sector_of(t),
+            }
+        )
     return res

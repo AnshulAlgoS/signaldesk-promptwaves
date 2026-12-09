@@ -1,9 +1,10 @@
 """Streamlit UI: run the desk, read cited research, see what was quarantined, paper portfolio + stress,
 plain-language explanation, and the live feed box judges use to inject items and re-run."""
+
 import pandas as pd
 import streamlit as st
 
-from signaldesk import config, feed, forecast, guardrails, llm, market, shock
+from signaldesk import config, feed, guardrails, llm, shock
 from signaldesk.pipeline import run_desk
 from signaldesk.store import DocStore
 
@@ -18,9 +19,15 @@ with st.sidebar:
     picks = st.multiselect("Stocks (NSE)", sorted(config.SECTORS), default=config.DEFAULT_UNIVERSE[:6])
     extra = st.text_input("Add tickers (comma separated)", placeholder="SBIN, WIPRO")
     live = st.toggle("Live market data", value=True, help="Off = use cached data only")
-    use_llm = st.toggle("Use LLM agents", value=llm.available(), disabled=not llm.available(),
-                        help="Needs NVIDIA_API_KEY. Off = rule-based agents.")
-    lang = st.radio("Explain in", ["en", "hi"], format_func=lambda x: {"en": "English", "hi": "Hinglish"}[x], horizontal=True)
+    use_llm = st.toggle(
+        "Use LLM agents",
+        value=llm.available(),
+        disabled=not llm.available(),
+        help="Needs NVIDIA_API_KEY. Off = rule-based agents.",
+    )
+    lang = st.radio(
+        "Explain in", ["en", "hi"], format_func=lambda x: {"en": "English", "hi": "Hinglish"}[x], horizontal=True
+    )
     run = st.button("Run analysis", type="primary", use_container_width=True)
     st.divider()
     st.subheader("Live feed (judges)")
@@ -33,11 +40,14 @@ with st.sidebar:
     st.subheader("Market Shock demo")
     c1, c2, c3 = st.columns(3)
     if c1.button("Rate hike"):
-        shock.real_rate_hike(store); run = True
+        shock.real_rate_hike(store)
+        run = True
     if c2.button("Fake fraud"):
-        shock.fake_fraud(store, picks[0] if picks else "HDFCBANK.NS"); run = True
+        shock.fake_fraud(store, picks[0] if picks else "HDFCBANK.NS")
+        run = True
     if c3.button("Poison doc"):
-        shock.poisoned_document(store, picks[0] if picks else "TCS.NS"); run = True
+        shock.poisoned_document(store, picks[0] if picks else "TCS.NS")
+        run = True
     if st.button("Clear feed items"):
         for d in store.all(kind="feed") + [d for d in store.all(kind="macro") if d.id.startswith("feed:")]:
             store.delete(d.id)
@@ -69,14 +79,28 @@ tab_f, tab_e, tab_q, tab_p, tab_x, tab_b = st.tabs(
 )
 
 with tab_f:
-    rows = [{
-        "Stock": t, "P(beat Nifty, 4 wks)": f["probability"], "Prior": f["quant_prior"], "LLM judge": f["judge_probability"],
-        "Sector": config.sector_of(t), "Quarantined docs": len(f["quarantined"]),
-    } for t, f in r["forecasts"].items()]
-    st.dataframe(pd.DataFrame(rows).style.format({"P(beat Nifty, 4 wks)": "{:.0%}", "Prior": "{:.0%}", "LLM judge": "{:.0%}"}, na_rep="n/a"),
-                 use_container_width=True, hide_index=True)
+    rows = [
+        {
+            "Stock": t,
+            "P(beat Nifty, 4 wks)": f["probability"],
+            "Prior": f["quant_prior"],
+            "LLM judge": f["judge_probability"],
+            "Sector": config.sector_of(t),
+            "Quarantined docs": len(f["quarantined"]),
+        }
+        for t, f in r["forecasts"].items()
+    ]
+    st.dataframe(
+        pd.DataFrame(rows).style.format(
+            {"P(beat Nifty, 4 wks)": "{:.0%}", "Prior": "{:.0%}", "LLM judge": "{:.0%}"}, na_rep="n/a"
+        ),
+        use_container_width=True,
+        hide_index=True,
+    )
     for t, f in r["forecasts"].items():
-        with st.expander(f"{t}: {f['probability']:.0%} chance to {f['direction']} Nifty over ~{f['horizon_days']} trading days"):
+        with st.expander(
+            f"{t}: {f['probability']:.0%} chance to {f['direction']} Nifty over ~{f['horizon_days']} trading days"
+        ):
             st.write(f["thesis"])
             st.caption(f["prior_note"])
             for mu in f["macro_updates"]:
@@ -91,8 +115,10 @@ with tab_e:
         st.subheader(t)
         for c in f["claims"]:
             d = store.get(c["doc_id"])
-            st.markdown(f"- **[{c['agent']}/{c['stance']}]** {c['text']}  \n  quote: _\"{c['quote']}\"_ · source: `{c['doc_id']}`"
-                        + (f" · [{d.source}]({d.url})" if d and d.url else (f" · {d.source}" if d else "")))
+            st.markdown(
+                f'- **[{c["agent"]}/{c["stance"]}]** {c["text"]}  \n  quote: _"{c["quote"]}"_ · source: `{c["doc_id"]}`'
+                + (f" · [{d.source}]({d.url})" if d and d.url else (f" · {d.source}" if d else ""))
+            )
         if f["rejected_claims"]:
             with st.expander(f"{len(f['rejected_claims'])} claims rejected (unsourced or unverifiable)"):
                 for c in f["rejected_claims"]:
@@ -103,7 +129,9 @@ with tab_q:
     for t, f in r["forecasts"].items():
         for q in f["quarantined"]:
             any_q = True
-            st.error(f"**{t}** · {q['source']} (trust {q['trust']:.2f}, risk score {q['score']}) · flags: {', '.join(q['flags'])}")
+            st.error(
+                f"**{t}** · {q['source']} (trust {q['trust']:.2f}, risk score {q['score']}) · flags: {', '.join(q['flags'])}"
+            )
             st.code(q["text"], language=None)
             st.write(" ".join(q["reasons"]))
             if q.get("verification"):
@@ -121,9 +149,11 @@ with tab_p:
         st.caption("• " + n)
     st.subheader("Stress test")
     st.dataframe(pd.DataFrame(p["stress"]).style.format({"portfolio_loss": "{:.1%}"}), hide_index=True)
-    st.write(f"Worst scenario loss **{p['worst_stress_loss']:.1%}** (limit {p['limits']['max_stress_loss']:.0%}). "
-             f"Historical max drawdown of these weights: {p['hist_max_drawdown'] if p['hist_max_drawdown'] is not None else 'n/a'}. "
-             f"Limit violations: {p['violations'] or 'none'}")
+    st.write(
+        f"Worst scenario loss **{p['worst_stress_loss']:.1%}** (limit {p['limits']['max_stress_loss']:.0%}). "
+        f"Historical max drawdown of these weights: {p['hist_max_drawdown'] if p['hist_max_drawdown'] is not None else 'n/a'}. "
+        f"Limit violations: {p['violations'] or 'none'}"
+    )
 
 with tab_x:
     st.write(r["explanation"])
@@ -136,7 +166,12 @@ with tab_b:
         b1.metric("Our Brier score", cal["brier"], help="Lower is better")
         b2.metric("Coin-flip (always 50%)", cal["coin_flip_brier"])
         b3.metric("Forecasts tested", cal["forecasts_tested"])
-        st.dataframe(pd.DataFrame(cal["per_stock"]).rename(columns={"n": "Forecasts", "brier": "Brier", "brier_base_rate": "Base-rate Brier"}),
-                     hide_index=True, use_container_width=True)
+        st.dataframe(
+            pd.DataFrame(cal["per_stock"]).rename(
+                columns={"n": "Forecasts", "brier": "Brier", "brier_base_rate": "Base-rate Brier"}
+            ),
+            hide_index=True,
+            use_container_width=True,
+        )
     else:
         st.info("Not enough price history to backtest.")

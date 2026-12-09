@@ -1,4 +1,5 @@
 """Plain-language explanation for a first-time investor (English or Hindi/Hinglish)."""
+
 from __future__ import annotations
 
 from . import llm
@@ -21,7 +22,9 @@ def _template(r: dict, lang: str) -> str:
         else:
             lean = "beat" if p > 0.5 else "lag"
             tag = " (close to a coin flip, no clear edge)" if near_flip else ""
-            lines.append(f"- {name}: about {p:.0%} chance to {lean} the Nifty 50 over the next ~4 weeks{tag}. {f['thesis']}")
+            lines.append(
+                f"- {name}: about {p:.0%} chance to {lean} the Nifty 50 over the next ~4 weeks{tag}. {f['thesis']}"
+            )
     pf = r["portfolio"]
     if lang == "hi":
         head = "Aaj ka saar (practice portfolio, asli paisa nahi):"
@@ -33,6 +36,7 @@ def _template(r: dict, lang: str) -> str:
 
 
 def explain(report: dict, lang: str = "en", use_llm: bool = True) -> str:
+    """Explain the report in plain English or Hinglish, falling back to a safe template."""
     fallback = _template(report, lang)
     if use_llm and llm.available():
         facts = []
@@ -41,14 +45,20 @@ def explain(report: dict, lang: str = "en", use_llm: bool = True) -> str:
                 f"{company_name(t)}: P(beat Nifty, 4 wks)={f['probability']:.0%}; thesis={f['thesis']}; "
                 f"risks={'; '.join(f['risks'][:2])}; excluded_rumours={len(f['quarantined'])}"
             )
-        facts.append(f"Paper portfolio cash={report['portfolio']['cash']:.0%}; positions={list(report['portfolio']['weights'])}")
+        facts.append(
+            f"Paper portfolio cash={report['portfolio']['cash']:.0%}; positions={list(report['portfolio']['weights'])}"
+        )
         sysmsg = (
             "You explain stock research to a first-time Indian investor in "
             f"{LANG_NAMES.get(lang, 'simple English')}. Short, friendly, no jargon. Education only: never say buy/sell, "
             "never promise returns, never say guaranteed or risk-free. Say what is uncertain. Max 180 words."
         )
         try:
-            return enforce(llm.chat(sysmsg, "Facts (trusted, already verified):\n" + "\n".join(facts), max_tokens=500), fallback, lang)
+            return enforce(
+                llm.chat(sysmsg, "Facts (trusted, already verified):\n" + "\n".join(facts), max_tokens=500),
+                fallback,
+                lang,
+            )
         except Exception:
             pass
     return enforce(fallback, fallback, lang)

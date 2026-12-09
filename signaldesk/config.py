@@ -1,4 +1,5 @@
 """Central configuration: universe, sectors, risk limits, LLM settings."""
+
 from __future__ import annotations
 
 import os
@@ -71,10 +72,12 @@ COMPANY_NAMES: dict[str, str] = {
 
 
 def sector_of(ticker: str) -> str:
+    """Return the sector of a ticker (used for the sector cap)."""
     return SECTORS.get(ticker, "Other")
 
 
 def company_name(ticker: str) -> str:
+    """Return the display name of a ticker."""
     return COMPANY_NAMES.get(ticker, ticker.replace(".NS", ""))
 
 

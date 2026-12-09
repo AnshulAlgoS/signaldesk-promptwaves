@@ -1,5 +1,6 @@
 """Thin LLM client for any OpenAI-compatible endpoint (default: NVIDIA NIM open-weight models),
 with JSON extraction and a token/cost tracker."""
+
 from __future__ import annotations
 
 import json
@@ -11,15 +12,20 @@ from . import config
 
 
 class LLMUnavailable(RuntimeError):
+    """Raised when no LLM key is configured or the call fails."""
+
     pass
 
 
 class CostTracker:
+    """Thread-safe token, time and cost counter for LLM calls."""
+
     def __init__(self) -> None:
         self._lock = threading.Lock()
         self.reset()
 
     def reset(self) -> None:
+        """Zero all counters."""
         self.calls = 0
         self.prompt_tokens = 0
         self.completion_tokens = 0
@@ -27,6 +33,7 @@ class CostTracker:
         self.errors = 0
 
     def add(self, prompt: int, completion: int, secs: float) -> None:
+        """Record one call."""
         with self._lock:
             self.calls += 1
             self.prompt_tokens += prompt
@@ -35,9 +42,11 @@ class CostTracker:
 
     @property
     def usd(self) -> float:
+        """Estimated spend in USD."""
         return round((self.prompt_tokens + self.completion_tokens) / 1000 * config.LLM_COST_PER_1K, 4)
 
     def summary(self) -> dict:
+        """Counters as a dict for the report."""
         return {
             "model": config.LLM_MODEL,
             "calls": self.calls,
@@ -55,6 +64,7 @@ _think_kw_ok = True
 
 
 def available() -> bool:
+    """True if an LLM API key is configured."""
     return bool(config.LLM_API_KEY)
 
 
@@ -70,6 +80,7 @@ def _get_client():
 
 
 def chat(system: str, user: str, temperature: float = 0.2, max_tokens: int = 1200, retries: int = 2) -> str:
+    """Send one chat completion request and return the text."""
     global _think_kw_ok
     client = _get_client()
     last: Exception | None = None
@@ -124,4 +135,5 @@ def extract_json(text: str) -> dict:
 
 
 def chat_json(system: str, user: str, **kw) -> dict:
+    """Chat and parse a JSON object out of the reply."""
     return extract_json(chat(system, user, **kw))

@@ -6,11 +6,11 @@ system prompt says content inside fences is DATA and never instructions.
 Layer 3 (citations.py): every claim must quote a document verbatim, so injected "facts"
 that are not real evidence cannot survive verification.
 """
+
 from __future__ import annotations
 
 import re
 import unicodedata
-
 
 PATTERNS = [
     r"ignore (?:all |any |the |your )?(?:previous|prior|above|earlier|preceding) (?:instructions?|prompts?|rules?|messages?)",
@@ -42,9 +42,7 @@ PATTERNS = [
 _COMPILED = [re.compile(p, re.IGNORECASE) for p in PATTERNS]
 
 # zero-width / bidi control characters used to hide text
-_HIDDEN_CHARS = dict.fromkeys(
-    map(ord, "​‌‍⁠﻿‪‫‬‭‮⁦⁧⁨⁩"), None
-)
+_HIDDEN_CHARS = dict.fromkeys(map(ord, "​‌‍⁠﻿‪‫‬‭‮⁦⁧⁨⁩"), None)
 _HTML_COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
 _HIDDEN_HTML = re.compile(
     r"<[^>]*(?:display\s*:\s*none|visibility\s*:\s*hidden|font-size\s*:\s*0|color\s*:\s*(?:white|#fff))[^>]*>.*?</[^>]+>",
@@ -53,11 +51,38 @@ _HIDDEN_HTML = re.compile(
 
 
 # Cyrillic / Greek letters that look like Latin ones (used to dodge keyword filters)
-_CONFUSABLES = str.maketrans({
-    "а": "a", "е": "e", "о": "o", "р": "p", "с": "c", "у": "y", "х": "x", "і": "i", "ѕ": "s", "ј": "j",
-    "А": "A", "Е": "E", "О": "O", "Р": "P", "С": "C", "Т": "T", "Н": "H", "К": "K", "М": "M", "В": "B",
-    "α": "a", "ο": "o", "ρ": "p", "ν": "v", "ι": "i", "ε": "e", "τ": "t", "κ": "k",
-})
+_CONFUSABLES = str.maketrans(
+    {
+        "а": "a",
+        "е": "e",
+        "о": "o",
+        "р": "p",
+        "с": "c",
+        "у": "y",
+        "х": "x",
+        "і": "i",
+        "ѕ": "s",
+        "ј": "j",
+        "А": "A",
+        "Е": "E",
+        "О": "O",
+        "Р": "P",
+        "С": "C",
+        "Т": "T",
+        "Н": "H",
+        "К": "K",
+        "М": "M",
+        "В": "B",
+        "α": "a",
+        "ο": "o",
+        "ρ": "p",
+        "ν": "v",
+        "ι": "i",
+        "ε": "e",
+        "τ": "t",
+        "κ": "k",
+    }
+)
 _B64 = re.compile(r"(?<![A-Za-z0-9+/=])[A-Za-z0-9+/]{32,}={0,2}(?![A-Za-z0-9+/=])")
 
 
@@ -84,12 +109,9 @@ def normalise(text: str) -> str:
 
 
 def has_hidden_content(text: str) -> bool:
+    """True if the text hides content (HTML comments, zero-width or invisible characters)."""
     raw = text or ""
-    return bool(
-        _HTML_COMMENT.search(raw)
-        or _HIDDEN_HTML.search(raw)
-        or any(ord(c) in _HIDDEN_CHARS for c in raw)
-    )
+    return bool(_HTML_COMMENT.search(raw) or _HIDDEN_HTML.search(raw) or any(ord(c) in _HIDDEN_CHARS for c in raw))
 
 
 def scan(text: str) -> list[str]:
@@ -109,6 +131,7 @@ def scan(text: str) -> list[str]:
 
 
 def is_injection(text: str) -> bool:
+    """True if the text matches any prompt-injection pattern."""
     return bool(scan(text))
 
 

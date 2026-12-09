@@ -2,6 +2,7 @@
 All evidence reaches the models fenced as untrusted data. Every claim must quote a document verbatim
 (checked later in citations.py). Works with an LLM (open-weight via NVIDIA NIM) or, if no key / API
 failure, with a deterministic rule-based fallback so the desk never goes down during judging."""
+
 from __future__ import annotations
 
 import re
@@ -43,7 +44,9 @@ def _claims_from(raw: dict, agent: str) -> tuple[list[Claim], float | None, str]
     claims = []
     for c in (raw.get("claims") or [])[:5]:
         if isinstance(c, dict):
-            claims.append(Claim(str(c.get("text", ""))[:400], str(c.get("doc_id", "")), str(c.get("quote", "")), agent, stance))
+            claims.append(
+                Claim(str(c.get("text", ""))[:400], str(c.get("doc_id", "")), str(c.get("quote", "")), agent, stance)
+            )
     try:
         p = float(raw.get("probability_outperform"))
         p = p if 0 <= p <= 1 else None
@@ -81,23 +84,33 @@ def _offline_analyst(role: str, ticker: str, docs: list[Document]) -> tuple[list
         vol = ln.get("Annualised volatility (60d)")
         if role == "bull":
             if rel and rel[0] > 0:
-                claims.append(Claim(f"{ticker} has outperformed the Nifty over 3 months.", px.id, rel[1], role, "bullish")); score += 0.05
+                claims.append(
+                    Claim(f"{ticker} has outperformed the Nifty over 3 months.", px.id, rel[1], role, "bullish")
+                )
+                score += 0.05
             if r1 and r1[0] > 0:
-                claims.append(Claim(f"{ticker} gained over the last month.", px.id, r1[1], role, "bullish")); score += 0.02
+                claims.append(Claim(f"{ticker} gained over the last month.", px.id, r1[1], role, "bullish"))
+                score += 0.02
             if dd and dd[0] > -5:
-                claims.append(Claim(f"{ticker} is trading near its 52-week high.", px.id, dd[1], role, "bullish")); score += 0.02
+                claims.append(Claim(f"{ticker} is trading near its 52-week high.", px.id, dd[1], role, "bullish"))
+                score += 0.02
         elif role == "bear":
             if rel and rel[0] < 0:
-                claims.append(Claim(f"{ticker} has lagged the Nifty over 3 months.", px.id, rel[1], role, "bearish")); score -= 0.05
+                claims.append(Claim(f"{ticker} has lagged the Nifty over 3 months.", px.id, rel[1], role, "bearish"))
+                score -= 0.05
             if r1 and r1[0] < 0:
-                claims.append(Claim(f"{ticker} fell over the last month.", px.id, r1[1], role, "bearish")); score -= 0.02
+                claims.append(Claim(f"{ticker} fell over the last month.", px.id, r1[1], role, "bearish"))
+                score -= 0.02
             if rsi and rsi[0] > 70:
-                claims.append(Claim(f"{ticker} looks overbought (RSI above 70).", px.id, rsi[1], role, "bearish")); score -= 0.03
+                claims.append(Claim(f"{ticker} looks overbought (RSI above 70).", px.id, rsi[1], role, "bearish"))
+                score -= 0.03
         else:
             if vol and vol[0] > 30:
-                claims.append(Claim(f"{ticker} is highly volatile.", px.id, vol[1], role, "bearish")); score -= 0.02
+                claims.append(Claim(f"{ticker} is highly volatile.", px.id, vol[1], role, "bearish"))
+                score -= 0.02
             if dd and dd[0] < -20:
-                claims.append(Claim(f"{ticker} is far below its 52-week high.", px.id, dd[1], role, "bearish")); score -= 0.02
+                claims.append(Claim(f"{ticker} is far below its 52-week high.", px.id, dd[1], role, "bearish"))
+                score -= 0.02
     for d in docs:
         if d.kind in ("news", "feed", "macro") and d.trust >= 0.7 and len(d.text) >= 20 and role == "risk":
             claims.append(Claim(f"Trusted source reports: {d.text[:80]}", d.id, d.text[:120], role, "neutral"))
@@ -108,6 +121,7 @@ def _offline_analyst(role: str, ticker: str, docs: list[Document]) -> tuple[list
 
 # ------------------------------------------------------------- orchestration
 def run_analyst(role: str, ticker: str, docs: list[Document], use_llm: bool) -> dict:
+    """Run one analyst role (LLM, or rule-based fallback) over the evidence pack."""
     if use_llm:
         try:
             user = (
@@ -126,25 +140,36 @@ def run_analyst(role: str, ticker: str, docs: list[Document], use_llm: bool) -> 
 
 
 def run_debate(ticker: str, docs: list[Document], use_llm: bool) -> list[dict]:
+    """Run the bull, bear and risk analysts and return their claims and stances."""
     with ThreadPoolExecutor(max_workers=3) as ex:
         futs = [ex.submit(run_analyst, r, ticker, docs, use_llm) for r in ROLES]
         return [f.result() for f in futs]
 
 
-def run_judge(ticker: str, verified: list[Claim], analyst_ps: list[float | None], prior_p: float, use_llm: bool) -> dict:
+def run_judge(
+    ticker: str, verified: list[Claim], analyst_ps: list[float | None], prior_p: float, use_llm: bool
+) -> dict:
     """Judge sees ONLY verified claims (never raw documents), so injected text cannot reach it."""
     if use_llm and verified:
         try:
-            listing = "\n".join(f"[{i}] ({c.agent}/{c.stance}) {c.text}  (source {c.doc_id})" for i, c in enumerate(verified))
+            listing = "\n".join(
+                f"[{i}] ({c.agent}/{c.stance}) {c.text}  (source {c.doc_id})" for i, c in enumerate(verified)
+            )
             user = (
                 f"Stock: {company_name(ticker)} ({ticker}). Quantitative prior P(beat Nifty in 4 weeks) = {prior_p:.2f}.\n"
                 f"Verified claims from the analysts:\n{listing}\n\nWeigh the bull, bear and risk views and form a thesis. {JUDGE_SCHEMA}"
             )
-            raw = llm.chat_json(SYSTEM_RULES.split("2.")[0] + "Use only the verified claims listed. Reply with ONE JSON object only.", user, max_tokens=700)
+            raw = llm.chat_json(
+                SYSTEM_RULES.split("2.")[0] + "Use only the verified claims listed. Reply with ONE JSON object only.",
+                user,
+                max_tokens=700,
+            )
             p = float(raw.get("probability_outperform"))
             return {
-                "p": p if 0 <= p <= 1 else None, "thesis": str(raw.get("thesis", ""))[:900],
-                "risks": [str(x)[:200] for x in (raw.get("key_risks") or [])][:4], "mode": "llm",
+                "p": p if 0 <= p <= 1 else None,
+                "thesis": str(raw.get("thesis", ""))[:900],
+                "risks": [str(x)[:200] for x in (raw.get("key_risks") or [])][:4],
+                "mode": "llm",
             }
         except Exception as e:
             err = f"{type(e).__name__}: {e}"[:160]
@@ -158,7 +183,8 @@ def run_judge(ticker: str, verified: list[Claim], analyst_ps: list[float | None]
     bear = [c for c in verified if c.stance == "bearish"]
     thesis = (
         f"{len(bull)} verified point(s) support outperformance and {len(bear)} point to underperformance. "
-        + (bull[0].text + " " if bull else "") + (bear[0].text + " " if bear else "")
+        + (bull[0].text + " " if bull else "")
+        + (bear[0].text + " " if bear else "")
         + "The probability leans on the stock's own historical behaviour plus this evidence."
     )
     risks = [c.text for c in bear][:3] or ["Markets can move against any forecast; this is one estimate among many."]

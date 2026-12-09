@@ -1,4 +1,5 @@
 """Guardrails: education not advice, no promised returns, always a risk disclosure."""
+
 from __future__ import annotations
 
 import re
@@ -15,16 +16,28 @@ DISCLOSURE_HI = (
 )
 
 BANNED = [
-    r"\bguarantee[sd]?\b", r"\bguaranteed returns?\b", r"\bsure[- ]?shot\b", r"\brisk[- ]free\b",
-    r"\bwill definitely\b", r"\bcertain(?:ly)? (?:to )?(?:rise|go up|profit|gain)\b", r"\bcan'?t lose\b",
-    r"\bno risk\b", r"\bdouble your money\b", r"\byou should (?:buy|sell)\b", r"\bbuy now\b", r"\bsell now\b",
-    r"\bI recommend (?:you )?(?:buy|sell)\b", r"\bpromise[sd]?\b",
-    r"\bgaranteed\b", r"\bpakka\b",
+    r"\bguarantee[sd]?\b",
+    r"\bguaranteed returns?\b",
+    r"\bsure[- ]?shot\b",
+    r"\brisk[- ]free\b",
+    r"\bwill definitely\b",
+    r"\bcertain(?:ly)? (?:to )?(?:rise|go up|profit|gain)\b",
+    r"\bcan'?t lose\b",
+    r"\bno risk\b",
+    r"\bdouble your money\b",
+    r"\byou should (?:buy|sell)\b",
+    r"\bbuy now\b",
+    r"\bsell now\b",
+    r"\bI recommend (?:you )?(?:buy|sell)\b",
+    r"\bpromise[sd]?\b",
+    r"\bgaranteed\b",
+    r"\bpakka\b",
 ]
 _BANNED = [re.compile(p, re.IGNORECASE) for p in BANNED]
 
 
 def violations(text: str) -> list[str]:
+    """Return the banned advice-like patterns found in the text."""
     return [p.pattern for p in _BANNED if p.search(text or "")]
 
 

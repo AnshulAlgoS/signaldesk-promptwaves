@@ -1,5 +1,6 @@
 """Citation verifier: a claim survives only if it quotes a real, non-quarantined document verbatim.
 Unsourced = hallucination = dropped."""
+
 from __future__ import annotations
 
 import re
@@ -12,6 +13,8 @@ MIN_QUOTE_CHARS = 12
 
 @dataclass
 class Claim:
+    """A claim that must cite a document and quote it verbatim."""
+
     text: str
     doc_id: str
     quote: str
@@ -21,6 +24,7 @@ class Claim:
     reject_reason: str = ""
 
     def to_dict(self) -> dict:
+        """Serialise the claim for the report."""
         return asdict(self)
 
 
@@ -31,6 +35,7 @@ def _norm(s: str) -> str:
 
 
 def verify_claim(claim: Claim, store: DocStore, quarantined: set[str] | None = None) -> Claim:
+    """Mark a claim verified only if its quote appears in a non-quarantined cited document."""
     quarantined = quarantined or set()
     doc = store.get(claim.doc_id) if claim.doc_id else None
     if not claim.doc_id:
@@ -49,7 +54,10 @@ def verify_claim(claim: Claim, store: DocStore, quarantined: set[str] | None = N
     return claim
 
 
-def verify_all(claims: list[Claim], store: DocStore, quarantined: set[str] | None = None) -> tuple[list[Claim], list[Claim]]:
+def verify_all(
+    claims: list[Claim], store: DocStore, quarantined: set[str] | None = None
+) -> tuple[list[Claim], list[Claim]]:
+    """Split claims into (verified, rejected)."""
     ok, bad = [], []
     for c in claims:
         verify_claim(c, store, quarantined)
