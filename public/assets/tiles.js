@@ -71,6 +71,7 @@
       const br = document.createElement("div"); br.className = "tiles br"; ["diamond", "starOrange"].forEach(t => br.appendChild(tile(t)));
       sec.append(tl, br);
     });
+    const wall = document.querySelector(".wall"); if (wall) ["diamond","butterfly","circle","starOrange","circle","diamond","butterfly","star","starOrange"].forEach(k => wall.appendChild(tile(k)));
     const logo = document.querySelector(".logo"); if (logo) { logo.textContent = ""; logo.appendChild(tile("starOrange")); }
     const ft = document.querySelector(".foot-tiles"); if (ft) TYPES.concat(TYPES).forEach(t => ft.appendChild(tile(t)));
     document.querySelectorAll(".pipe li b").forEach((b, i) => { const t = tile(TYPES[i % 5]); t.classList.add("mini"); b.before(t); });

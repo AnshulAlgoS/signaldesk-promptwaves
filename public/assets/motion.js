@@ -29,16 +29,9 @@
     }
     sec.before(s); strips.push({s, cells});
   });
-  let tick = false;
-  function update() {
-    tick = false; const vh = innerHeight;
-    for (const {s, cells} of strips) {
-      const r = s.getBoundingClientRect(); if (r.bottom < 0 || r.top > vh) continue;
-      const p = r.top / vh;
-      cells.forEach((c, i) => { c.style.transform = `rotateY(${((1 - p) * 540 + i * 24) % 360}deg)`; });
-    }
-  }
-  if (!reduce && strips.length) { addEventListener("scroll", () => { if (!tick) { tick = true; requestAnimationFrame(update); } }, {passive: true}); update(); }
+  // strips only animate while on screen (CSS animation toggled by IntersectionObserver, no scroll handler)
+  const sio = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle("on", e.isIntersecting)), {threshold: 0});
+  strips.forEach(({s, cells}) => { cells.forEach((c, i) => { c.style.animationDelay = (-i * .25) + "s"; }); sio.observe(s); });
 
   // hero stat count-up
   new MutationObserver(() => {
