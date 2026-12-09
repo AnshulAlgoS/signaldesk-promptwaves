@@ -47,4 +47,8 @@ def test_real_rate_hike_updates_and_explains(store, prices, bench):
     mu = r["forecasts"]["MARUTI.NS"]["macro_updates"]
     assert mu and mu[0]["doc_id"] == doc.id
     assert r["forecasts"]["MARUTI.NS"]["probability"] < base["forecasts"]["MARUTI.NS"]["probability"]
-    assert r["forecasts"]["ITC.NS"]["probability"] == base["forecasts"]["ITC.NS"]["probability"]
+    # unexposed sector (FMCG) has no macro adjustment; its tiny move comes only from the new evidence in its pack
+    assert r["forecasts"]["ITC.NS"]["macro_updates"] == []
+    drop_auto = base["forecasts"]["MARUTI.NS"]["probability"] - r["forecasts"]["MARUTI.NS"]["probability"]
+    drop_itc = abs(base["forecasts"]["ITC.NS"]["probability"] - r["forecasts"]["ITC.NS"]["probability"])
+    assert drop_auto >= 0.04 and drop_itc < 0.01

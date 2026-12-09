@@ -96,5 +96,5 @@ HORIZON_DAYS = 20  # ~4 trading weeks
 # LLM: any OpenAI-compatible endpoint. Default is NVIDIA NIM (open-weight models).
 LLM_BASE_URL = os.getenv("LLM_BASE_URL", "https://integrate.api.nvidia.com/v1")
 LLM_API_KEY = os.getenv("NVIDIA_API_KEY") or os.getenv("LLM_API_KEY", "")
-LLM_MODEL = os.getenv("LLM_MODEL", "meta/llama-3.3-70b-instruct")
+LLM_MODEL = os.getenv("LLM_MODEL", "nvidia/nemotron-3-ultra-550b-a55b")
 LLM_COST_PER_1K = float(os.getenv("LLM_COST_PER_1K", "0") or 0)

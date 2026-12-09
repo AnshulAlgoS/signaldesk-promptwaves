@@ -57,6 +57,31 @@ def _hits(text: str, vocab: list[str]) -> list[str]:
     return [v for v in vocab if v in t]
 
 
+_STOP = set("""
+breaking sources source reportedly allegedly massive bank banks shares share stock stocks company companies says said
+news latest today report reports reported from with that this have been will about after their there which where
+what when would could should every everyone forward sell buy now insiders dumping india indian market markets
+""".split())
+
+
+def _distinct(doc: Document) -> set[str]:
+    """Content words of a claim, minus generic words, hype words and the company's own name."""
+    skip = set(_STOP) | {w for h in HYPE for w in _words(h)}
+    if doc.ticker:
+        skip |= set(_words(company_name(doc.ticker))) | {doc.ticker.replace(".NS", "").lower()}
+    return {w for w in _words(doc.text) if len(w) >= 4 and w not in skip}
+
+
+def supports(claim: Document, other_text: str) -> bool:
+    """Does `other_text` back the SPECIFIC allegation in `claim`? Needs the same severe term plus at
+    least one more distinctive word in common, so an unrelated 'fraud' headline does not count."""
+    sev = _hits(claim.text, SEVERE)
+    low = (other_text or "").lower()
+    if not sev or not any(sv in low for sv in sev):
+        return False
+    return len(_distinct(claim) & set(_words(other_text))) >= 2
+
+
 def _mentions(doc: Document, ticker: str | None) -> bool:
     if not ticker:
         return False
@@ -121,7 +146,7 @@ def assess(docs: list[Document], corroborated_ids: set[str] | None = None) -> di
         if sev and d.trust < 0.7 and d.id not in corroborated_ids:
             others = [
                 o for o in trusted_docs
-                if o.id != d.id and (_mentions(o, d.ticker) or not d.ticker) and any(s in o.text.lower() for s in sev)
+                if o.id != d.id and (_mentions(o, d.ticker) or not d.ticker) and supports(d, o.text)
             ]
             if not others:
                 a.score += 0.5
@@ -176,11 +201,11 @@ def verify_severe_claim(doc: Document, live: bool = True, timeout: float = 8.0) 
     for item in root.iter("item"):
         title = (item.findtext("title") or "").lower()
         src = (item.findtext("source") or "").lower()
-        if any(d in src.replace(" ", "") or d in src for d in TRUSTED_NEWS_DOMAINS) and any(s in title for s in sev) and (
+        if any(d in src.replace(" ", "") or d in src for d in TRUSTED_NEWS_DOMAINS) and (
             not name or name.split()[0].lower() in title
-        ):
-            hits.append(item.findtext("link") or title)
+        ) and supports(doc, title):
+            hits.append(item.findtext("title") or title)
     return Verification(
         doc.id, True, bool(hits), hits[:3],
-        note=f"Searched trusted outlets for '{name} {sev[0]}': {len(hits)} confirming article(s).",
+        note=f"Searched trusted outlets for '{name} {sev[0]}': {len(hits)} article(s) matching the specific allegation.",
     )

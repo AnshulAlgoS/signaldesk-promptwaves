@@ -32,7 +32,7 @@ Judges can add **any** item from the sidebar ("Add item and re-run") or `python 
 
 ## Data sources (cited)
 
-- **Yahoo Finance via the `yfinance` Python library**: NSE prices (`.NS` tickers) and the Nifty 50 index (`^NSEI`).
+- **Yahoo Finance via the `yfinance` Python library**: NSE prices (`.NS` tickers), the Nifty 50 index (`^NSEI`), and company financials (latest quarterly revenue and net profit, P/E, margins, growth, debt).
 - **Google News RSS**: headlines, with the original publisher recorded as the source of each document.
 - All fetched data is cached on disk (`data_cache/`), so the demo keeps working if a provider is down or rate-limited.
 
@@ -41,7 +41,7 @@ Follow each provider's terms of use. No other market data is used.
 ## LLM and AI-assistant disclosure
 
 - **Runtime models:** any OpenAI-compatible endpoint. Default is an **open-weight model on NVIDIA NIM**
-  (`meta/llama-3.3-70b-instruct`, configurable via `LLM_MODEL`). Without a key the desk runs on deterministic rule-based
+  (`nvidia/nemotron-3-ultra-550b-a55b`, configurable via `LLM_MODEL`). Without a key the desk runs on deterministic rule-based
   agents, and falls back to them automatically if an API call fails.
 - **AI coding assistant:** this project was written with the help of **Claude Code (Anthropic)**.
 
@@ -73,9 +73,19 @@ pytest -q                                                               # offlin
 - Analyst calls for different stocks run in parallel; price and news fetches are concurrent.
 - Tests (`tests/`) cover injection variants, rumour and coordination detection, citation rules, portfolio limits, guardrails, calibration bounds, and all three Market Shock scenarios end to end.
 
+## Calibration: what we measured (honest)
+
+Every run reports a walk-forward backtest (each forecast uses only data available on its date) on the chosen stocks.
+On our 10-stock default universe (300 forecasts, ~2 years of history) the first version of the momentum prior scored a Brier of
+**0.263, worse than a coin flip (0.25)**. So we shrank it hard toward 50% (Brier ~0.251): **momentum alone showed no measurable edge**,
+and we do not claim one. Forecasts therefore stay close to 50% unless verified evidence moves them, and the portfolio holds mostly cash.
+We would rather ship honest probabilities than overconfident ones.
+
 ## Known limitations (honest)
 
-- Forecasts are probabilities with a modest edge at best; the quant prior is a simple momentum-bucket model and the 4-week outcome is not known until after judging.
-- The injection and manipulation filters are pattern + heuristic based. They catch the common attacks but are not a proof against every adversarial text.
-- Google News headlines are short; deeper filings analysis (e.g. NSE/BSE announcements) is not included in this version.
+- No demonstrated predictive edge from price momentum (see above). The 4-week outcome is only known after judging.
+- The injection and manipulation filters are pattern + heuristic based (English, Hinglish, Hindi, lookalike letters, base64, hidden HTML/unicode). They catch the common attacks but are not a proof against every adversarial text.
+- Corroboration of severe claims needs a trusted outlet matching the *specific* allegation, not just the same keyword. It fails closed (unverified) when search is unavailable.
+- Filings are covered only through Yahoo's company financials and news headlines, not full NSE/BSE announcement text.
 - yfinance is an unofficial wrapper and can be rate-limited, which is why everything is cached.
+- The runtime model is a reasoning model on NVIDIA NIM; we disable its "thinking" mode for speed. A full 10-stock LLM run takes about 2 minutes.

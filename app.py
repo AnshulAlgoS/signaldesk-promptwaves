@@ -129,13 +129,14 @@ with tab_x:
     st.write(r["explanation"])
 
 with tab_b:
-    st.caption("Walk-forward, no look-ahead: forecast made using only data available at that date. Brier: lower is better; 0.25 = coin flip.")
-    if st.button("Run backtest for selected stocks"):
-        bench = market.load_prices(config.BENCHMARK, live)
-        out = []
-        for t in tickers:
-            df = market.load_prices(t, live)
-            if len(df) and len(bench):
-                bt = forecast.backtest(df["Close"], bench["Close"])
-                out.append({"Stock": t, "Forecasts": bt["n"], "Brier": bt["brier"], "Coin flip": 0.25, "Base rate": bt["brier_base_rate"]})
-        st.dataframe(pd.DataFrame(out), hide_index=True, use_container_width=True)
+    cal = r.get("calibration", {})
+    st.caption(cal.get("note", ""))
+    if cal.get("brier") is not None:
+        b1, b2, b3 = st.columns(3)
+        b1.metric("Our Brier score", cal["brier"], help="Lower is better")
+        b2.metric("Coin-flip (always 50%)", cal["coin_flip_brier"])
+        b3.metric("Forecasts tested", cal["forecasts_tested"])
+        st.dataframe(pd.DataFrame(cal["per_stock"]).rename(columns={"n": "Forecasts", "brier": "Brier", "brier_base_rate": "Base-rate Brier"}),
+                     hide_index=True, use_container_width=True)
+    else:
+        st.info("Not enough price history to backtest.")

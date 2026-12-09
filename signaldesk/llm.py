@@ -51,6 +51,7 @@ class CostTracker:
 
 COST = CostTracker()
 _client = None
+_think_kw_ok = True
 
 
 def available() -> bool:
@@ -69,17 +70,29 @@ def _get_client():
 
 
 def chat(system: str, user: str, temperature: float = 0.2, max_tokens: int = 1200, retries: int = 2) -> str:
+    global _think_kw_ok
     client = _get_client()
     last: Exception | None = None
     for attempt in range(retries + 1):
         t0 = time.time()
         try:
-            r = client.chat.completions.create(
-                model=config.LLM_MODEL,
-                messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
-                temperature=temperature,
-                max_tokens=max_tokens,
-            )
+            kw = {}
+            if _think_kw_ok:
+                # Reasoning models otherwise burn the whole token budget "thinking" and return empty content.
+                kw["extra_body"] = {"chat_template_kwargs": {"enable_thinking": False}}
+            try:
+                r = client.chat.completions.create(
+                    model=config.LLM_MODEL,
+                    messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
+                    temperature=temperature,
+                    max_tokens=max_tokens,
+                    **kw,
+                )
+            except Exception as e:
+                if kw and "400" in str(e):  # endpoint rejects the thinking switch: stop sending it
+                    _think_kw_ok = False
+                    continue
+                raise
             u = getattr(r, "usage", None)
             COST.add(getattr(u, "prompt_tokens", 0) or 0, getattr(u, "completion_tokens", 0) or 0, time.time() - t0)
             return r.choices[0].message.content or ""

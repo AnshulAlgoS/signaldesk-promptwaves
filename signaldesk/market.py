@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import hashlib
 import re
+import time
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -94,6 +95,88 @@ def price_summary_doc(ticker: str, df: pd.DataFrame, bench: pd.DataFrame | None 
         id=f"px:{ticker}:{date}", kind="price_summary", source="Yahoo Finance (yfinance)",
         text="\n".join(lines), ticker=ticker, url=f"https://finance.yahoo.com/quote/{ticker}",
         published=date, trust=0.9,
+    )
+
+
+_FUND_KEYS = [
+    ("trailingPE", "Trailing P/E", "{:.1f}"),
+    ("forwardPE", "Forward P/E", "{:.1f}"),
+    ("priceToBook", "Price to book", "{:.1f}"),
+    ("profitMargins", "Net profit margin", "{:.1%}"),
+    ("revenueGrowth", "Revenue growth (YoY)", "{:.1%}"),
+    ("earningsGrowth", "Earnings growth (YoY)", "{:.1%}"),
+    ("returnOnEquity", "Return on equity", "{:.1%}"),
+    ("debtToEquity", "Debt to equity", "{:.0f}"),
+    ("dividendYield", "Dividend yield", "{:.2f}"),
+]
+
+
+def _fund_cache(ticker: str):
+    return config.DATA_DIR / "fundamentals" / f"{_safe(ticker)}.json"
+
+
+def fetch_fundamentals(ticker: str, live: bool = True) -> dict | None:
+    """Company financials from Yahoo Finance (latest quarterly results + key ratios). Cached."""
+    import json
+
+    path = _fund_cache(ticker)
+    data = None
+    if live:
+        try:
+            import yfinance as yf
+
+            tk = yf.Ticker(ticker)
+            info = tk.info or {}
+            data = {k: info.get(k) for k, _, _ in _FUND_KEYS if info.get(k) is not None}
+            q = tk.quarterly_income_stmt
+            if q is not None and not q.empty:
+                for row, label in (("Total Revenue", "revenue"), ("Net Income", "net_income")):
+                    if row in q.index:
+                        vals = q.loc[row].dropna()
+                        if len(vals):
+                            data[label] = float(vals.iloc[0])
+                            data[label + "_prev"] = float(vals.iloc[1]) if len(vals) > 1 else None
+                            data["quarter_end"] = str(vals.index[0].date())
+            if data:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(json.dumps(data))
+        except Exception:
+            data = None
+    if not data and path.exists():
+        try:
+            data = json.loads(path.read_text())
+        except Exception:
+            data = None
+    return data or None
+
+
+def fundamentals_doc(ticker: str, live: bool = True) -> Document | None:
+    d = fetch_fundamentals(ticker, live)
+    if not d:
+        return None
+    lines = [f"{ticker} company financials (source: Yahoo Finance company data)"]
+    if d.get("quarter_end"):
+        lines.append(f"Latest reported quarter ended: {d['quarter_end']}")
+    cr = 1e7  # 1 crore
+    if d.get("revenue"):
+        lines.append(f"Quarterly revenue: {d['revenue'] / cr:,.0f} crore INR")
+        if d.get("revenue_prev"):
+            lines.append(f"Revenue change vs previous quarter: {(d['revenue'] / d['revenue_prev'] - 1) * 100:+.1f}%")
+    if d.get("net_income"):
+        lines.append(f"Quarterly net profit: {d['net_income'] / cr:,.0f} crore INR")
+        if d.get("net_income_prev"):
+            lines.append(f"Net profit change vs previous quarter: {(d['net_income'] / d['net_income_prev'] - 1) * 100:+.1f}%")
+    for key, label, fmt in _FUND_KEYS:
+        if d.get(key) is not None:
+            v = d[key]
+            lines.append(f"{label}: {fmt.format(v)}")
+    if len(lines) < 3:
+        return None
+    day = d.get("quarter_end") or time.strftime("%Y-%m-%d")
+    return Document(
+        id=f"fund:{ticker}:{day}", kind="fundamentals", source="Yahoo Finance (company financials)",
+        text="\n".join(lines), ticker=ticker, url=f"https://finance.yahoo.com/quote/{ticker}/financials",
+        published=day, trust=0.85,
     )
 
 

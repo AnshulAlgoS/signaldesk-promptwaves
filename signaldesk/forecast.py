@@ -14,6 +14,7 @@ import pandas as pd
 from .config import HORIZON_DAYS
 
 P_MIN, P_MAX = 0.25, 0.75
+SHRINK_K = 400  # pulls the prior toward 50%. Walk-forward tests showed momentum has no edge, so stay near a coin flip
 
 
 def logit(p: float) -> float:
@@ -38,7 +39,7 @@ def _aligned(close: pd.Series, bench: pd.Series) -> pd.DataFrame:
     return pd.concat([close.rename("s"), bench.rename("b")], axis=1).dropna()
 
 
-def quant_prior(close: pd.Series, bench: pd.Series, horizon: int = HORIZON_DAYS, lookback: int = 60) -> QuantPrior:
+def quant_prior(close: pd.Series, bench: pd.Series, horizon: int = HORIZON_DAYS, lookback: int = 60, k_shrink: float | None = None) -> QuantPrior:
     df = _aligned(close.astype(float), bench.astype(float))
     if len(df) < lookback + horizon + 60:
         return QuantPrior(0.5, 0, None, 0.5, "Not enough history; defaulting to 50%.")
@@ -58,7 +59,7 @@ def quant_prior(close: pd.Series, bench: pd.Series, horizon: int = HORIZON_DAYS,
     bucket = (xs <= q1) if cur <= q1 else ((xs > q2) if cur > q2 else ((xs > q1) & (xs <= q2)))
     n, k = int(bucket.sum()), float(ys[bucket].sum())
     smoothed = (k + 1) / (n + 2)
-    w = n / (n + 40)  # shrink toward 50% when few samples
+    w = n / (n + (SHRINK_K if k_shrink is None else k_shrink))  # shrink toward 50% when few samples
     p = 0.5 + w * (smoothed - 0.5)
     return QuantPrior(
         float(p), n, cur, float(ys.mean()),
@@ -85,13 +86,13 @@ def brier(preds: list[float], outcomes: list[float]) -> float:
     return float(np.mean([(p - o) ** 2 for p, o in zip(preds, outcomes)]))
 
 
-def backtest(close: pd.Series, bench: pd.Series, horizon: int = HORIZON_DAYS, min_train: int = 180, step: int = 5) -> dict:
+def backtest(close: pd.Series, bench: pd.Series, horizon: int = HORIZON_DAYS, min_train: int = 180, step: int = 5, k_shrink: float | None = None) -> dict:
     """Walk-forward: at each origin only data up to that day is used. Honest, no look-ahead."""
     df = _aligned(close.astype(float), bench.astype(float))
     preds, outs = [], []
     for i in range(min_train, len(df) - horizon, step):
         past = df.iloc[: i + 1]
-        qp = quant_prior(past["s"], past["b"], horizon)
+        qp = quant_prior(past["s"], past["b"], horizon, k_shrink=k_shrink)
         preds.append(qp.p)
         outs.append(1.0 if df["s"].iloc[i + horizon] / df["s"].iloc[i] > df["b"].iloc[i + horizon] / df["b"].iloc[i] else 0.0)
     if not preds:

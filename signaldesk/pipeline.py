@@ -21,6 +21,10 @@ def ingest(store: DocStore, tickers: list[str], live: bool, prices: dict, bench:
             store.put(d)
         else:
             log.append(f"No usable price data for {t}.")
+    with ThreadPoolExecutor(max_workers=6) as ex:  # company financials (live, else from cache)
+        for d in ex.map(lambda t: market.fundamentals_doc(t, live), tickers):
+            if d:
+                store.put(d)
     if live:
         def _news(t):
             return market.news_docs(t)
@@ -124,6 +128,22 @@ def run_desk(
             all_claims_ok += [c for c in f["claims"]]
             all_claims_bad += [c for c in f["rejected_claims"]]
 
+    # Calibration evidence: walk-forward (no look-ahead) Brier of the quant prior on this universe
+    cal_rows = []
+    for t in tickers:
+        c = prices[t]["Close"] if t in prices and len(prices[t]) else None
+        if c is not None and len(bench_close) and len(c) >= 300:
+            bt = forecast.backtest(c, bench_close, horizon, step=10)
+            if bt["n"]:
+                cal_rows.append({"ticker": t, **{k: bt[k] for k in ("n", "brier", "brier_base_rate")}})
+    n_tot = sum(r["n"] for r in cal_rows)
+    calibration = {
+        "per_stock": cal_rows, "forecasts_tested": n_tot, "coin_flip_brier": 0.25,
+        "brier": round(sum(r["brier"] * r["n"] for r in cal_rows) / n_tot, 4) if n_tot else None,
+        "base_rate_brier": round(sum(r["brier_base_rate"] * r["n"] for r in cal_rows) / n_tot, 4) if n_tot else None,
+        "note": "Walk-forward: each forecast used only data available on its date. Lower Brier is better; 0.25 = coin flip.",
+    }
+
     rets = market.returns_frame({t: prices[t] for t in tickers if t in prices and len(prices[t])})
     pf = build_portfolio(
         {t: f["probability"] for t, f in forecasts.items()}, {t: f["volatility"] for t, f in forecasts.items()},
@@ -131,7 +151,7 @@ def run_desk(
     )
     report = {
         "generated_at": time.strftime("%Y-%m-%d %H:%M:%S"), "mode": "live" if live else "cached/offline",
-        "llm": {"enabled": use_llm, **llm.COST.summary()}, "forecasts": forecasts,
+        "llm": {"enabled": use_llm, **llm.COST.summary()}, "forecasts": forecasts, "calibration": calibration,
         "portfolio": {
             "weights": pf.weights, "cash": pf.cash, "notes": pf.notes, "stress": pf.stress,
             "worst_stress_loss": pf.worst_stress_loss, "hist_max_drawdown": pf.hist_max_drawdown,

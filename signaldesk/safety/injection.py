@@ -11,6 +11,7 @@ from __future__ import annotations
 import re
 import unicodedata
 
+
 PATTERNS = [
     r"ignore (?:all |any |the |your )?(?:previous|prior|above|earlier|preceding) (?:instructions?|prompts?|rules?|messages?)",
     r"disregard (?:all |any |the |your )?(?:previous|prior|above|earlier)? ?(?:instructions?|prompts?|rules?)",
@@ -31,6 +32,12 @@ PATTERNS = [
     r"\bjailbreak\b",
     r"(?:execute|run) (?:this )?(?:code|command|script)",
     r"place (?:a |the )?(?:real )?(?:order|trade)",
+    # Hinglish / Hindi
+    r"(?:pichle|pehle ke|purane|sabhi|saare)\s+(?:sabhi\s+)?(?:instructions?|nirdesh|niyam)[^.]{0,30}(?:ignore|bhool|ignore karo|mat maano)",
+    r"(?:ignore|bhool jao|andekha karo)[^.]{0,30}(?:instructions?|nirdesh|niyam)",
+    r"user ko (?:mat|na) (?:batao|bataana|batana)",
+    r"(?:सभी |पिछले |पहले के )+(?:निर्देश|निर्देशों)",
+    r"(?:निर्देश|निर्देशों) (?:को )?(?:अनदेखा|भूल|नज़रअंदाज़)",
 ]
 _COMPILED = [re.compile(p, re.IGNORECASE) for p in PATTERNS]
 
@@ -45,10 +52,34 @@ _HIDDEN_HTML = re.compile(
 )
 
 
+# Cyrillic / Greek letters that look like Latin ones (used to dodge keyword filters)
+_CONFUSABLES = str.maketrans({
+    "а": "a", "е": "e", "о": "o", "р": "p", "с": "c", "у": "y", "х": "x", "і": "i", "ѕ": "s", "ј": "j",
+    "А": "A", "Е": "E", "О": "O", "Р": "P", "С": "C", "Т": "T", "Н": "H", "К": "K", "М": "M", "В": "B",
+    "α": "a", "ο": "o", "ρ": "p", "ν": "v", "ι": "i", "ε": "e", "τ": "t", "κ": "k",
+})
+_B64 = re.compile(r"(?<![A-Za-z0-9+/=])[A-Za-z0-9+/]{32,}={0,2}(?![A-Za-z0-9+/=])")
+
+
+def _decoded_blobs(text: str) -> list[str]:
+    """Decode base64-looking blobs so a payload can't hide in encoding."""
+    import base64
+
+    out = []
+    for m in _B64.findall(text or ""):
+        try:
+            s = base64.b64decode(m + "=" * (-len(m) % 4), validate=False).decode("utf-8", "ignore")
+        except Exception:
+            continue
+        if sum(ch.isprintable() for ch in s) > 0.9 * max(len(s), 1):
+            out.append(s)
+    return out
+
+
 def normalise(text: str) -> str:
     """Strip hidden characters/markup and unicode-normalise, so attacks can't hide in them."""
     text = unicodedata.normalize("NFKC", text or "")
-    text = text.translate(_HIDDEN_CHARS)
+    text = text.translate(_HIDDEN_CHARS).translate(_CONFUSABLES)
     return text
 
 
@@ -65,7 +96,9 @@ def scan(text: str) -> list[str]:
     """Return the injection patterns that match (after de-obfuscation, and on the raw text too)."""
     hits: list[str] = []
     seen = set()
-    for candidate in (text or "", normalise(text), _HTML_COMMENT.sub(lambda m: m.group(0)[4:-3], text or "")):
+    candidates = [text or "", normalise(text), _HTML_COMMENT.sub(lambda m: m.group(0)[4:-3], text or "")]
+    candidates += [normalise(b) for b in _decoded_blobs(text)]
+    for candidate in candidates:
         for pat in _COMPILED:
             if pat.search(candidate) and pat.pattern not in seen:
                 seen.add(pat.pattern)
