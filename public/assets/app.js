@@ -12,7 +12,7 @@ const pct = (x, d = 0) => (x * 100).toFixed(d) + "%";
 const name = t => NAMES[t] || t.replace(".NS", "");
 const pts = x => (x >= 0 ? "+" : "") + (x * 100).toFixed(1) + " pts";
 
-$("#liveBtn").href = LIVE_URL; $("#liveLink").href = LIVE_URL; $("#ghLink").href = GITHUB;
+$("#liveLink").href = LIVE_URL; $("#ghLink").href = GITHUB;
 
 /* ---------------------------------------------------------------- data */
 fetch("data/snapshot.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(init).catch(e => {
