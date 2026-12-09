@@ -59,7 +59,8 @@
   const TYPES = ["starOrange", "butterfly", "diamond", "circle", "star"];
   window.Tiles = {draw, url, TYPES, C};
 
-  const tile = t => { const d = document.createElement("i"); d.className = "tile"; d.style.backgroundImage = `url(${url(t)})`; return d; };
+  const st = document.createElement("style"); st.textContent = TYPES.map(k => `.t-${k}{background-image:url(${url(k)})}`).join("\n"); document.head.appendChild(st);
+  const tile = t => { const d = document.createElement("i"); d.className = "tile t-" + t; return d; };
   window.Tiles.el = tile;
 
   // decorate: corner clusters in each section, logo, footer, bullets

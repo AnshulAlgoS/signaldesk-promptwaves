@@ -21,11 +21,10 @@
   const strips = [];
   if (window.Tiles) $$("main > section.wrap").slice(1).forEach(sec => {
     const s = document.createElement("div"); s.className = "strip"; s.setAttribute("aria-hidden", "true");
-    const n = Math.ceil(innerWidth / 92) + 1, cells = [];
+    const n = Math.min(Math.ceil(innerWidth / 92) + 1, 16), cells = [];
     for (let i = 0; i < n; i++) {
       const c = document.createElement("div"); c.className = "cell";
-      const a = document.createElement("i"), b = document.createElement("i"); a.className = "face"; b.className = "face b";
-      a.style.backgroundImage = `url(${Tiles.url(Tiles.TYPES[i % 5])})`; b.style.backgroundImage = `url(${Tiles.url(Tiles.TYPES[(i + 2) % 5])})`;
+      const a = document.createElement("i"), b = document.createElement("i"); a.className = "face t-" + Tiles.TYPES[i % 5]; b.className = "face b t-" + Tiles.TYPES[(i + 2) % 5];
       c.append(a, b); s.appendChild(c); cells.push(c);
     }
     sec.before(s); strips.push({s, cells});

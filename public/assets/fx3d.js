@@ -6,19 +6,19 @@
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let renderer;
   try { renderer = new THREE.WebGLRenderer({canvas: cv, antialias: true, alpha: true}); } catch (e) { return; }
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5)); renderer.setClearColor(0x000000, 0); renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.setPixelRatio(1); renderer.setClearColor(0x000000, 0); renderer.outputEncoding = THREE.sRGBEncoding;
 
   const scene = new THREE.Scene();
   const cam = new THREE.PerspectiveCamera(40, 1, 0.1, 100); cam.position.set(0, 0, 11);
   scene.add(new THREE.AmbientLight(0xffffff, .7));
   const dl = new THREE.DirectionalLight(0xfff1c8, .55); dl.position.set(4, 6, 8); scene.add(dl);
-  const pl = new THREE.PointLight(0xd46500, 1.2, 30); pl.position.set(-6, -3, 5); scene.add(pl);
+  
 
-  const edge = new THREE.MeshStandardMaterial({color: 0x33334a, roughness: .5});
+  const edge = new THREE.MeshLambertMaterial({color: 0x33334a});
   const tex = {};
-  const T = t => tex[t] || (tex[t] = Object.assign(new THREE.CanvasTexture(Tiles.draw(t, 256)), {anisotropy: 4, encoding: THREE.sRGBEncoding}));
+  const T = t => tex[t] || (tex[t] = Object.assign(new THREE.CanvasTexture(Tiles.draw(t, 256)), {anisotropy: 1, encoding: THREE.sRGBEncoding}));
   const mk = (type, s) => {
-    const front = new THREE.MeshStandardMaterial({map: T(type), roughness: .55, metalness: .05});
+    const front = new THREE.MeshLambertMaterial({map: T(type)});
     const m = new THREE.Mesh(new THREE.BoxGeometry(s, s, s * .14), [edge, edge, edge, edge, front, front]); return m;
   };
 
@@ -29,7 +29,7 @@
     const m = mk(type, S); m.position.set((c - .5) * G, (1.5 - r) * G, 0); m.userData = {ph: i * .9, base: m.position.clone()}; wall.add(m); return m;
   });
   const bits = []; // tumbling small tiles in depth
-  for (let i = 0; i < 12; i++) {
+  for (let i = 0; i < 6; i++) {
     const m = mk(Tiles.TYPES[i % 5], .5 + Math.random() * .35);
     m.position.set((Math.random() - .5) * 13, (Math.random() - .5) * 8, -2 - Math.random() * 6);
     m.userData = {sp: [Math.random() * .6 + .1, Math.random() * .6 + .1], ph: Math.random() * 6, y0: m.position.y}; scene.add(m); bits.push(m);
@@ -45,9 +45,13 @@
   }
   addEventListener("resize", size); size();
   let visible = true; new IntersectionObserver(en => { visible = en[0].isIntersecting; }).observe(cv);
-  const clock = new THREE.Clock();
+  const clock = new THREE.Clock(); let frozen = false;
+  let acc = 0, cnt = 0, last = performance.now();
   function frame() {
-    requestAnimationFrame(frame); if (!visible) return;
+    requestAnimationFrame(frame); if (!visible) { last = performance.now(); return; }
+    const now = performance.now(), dt = now - last; last = now; if (dt > 250 || document.hidden) return; acc += dt; cnt++;
+    if (cnt === 90) { if (acc / cnt > 26) { renderer.render(scene, cam); cv.dataset.frozen = "1"; frozen = true; } acc = 0; cnt = 0; }
+    if (frozen) return;
     const t = clock.getElapsedTime(), k = Math.min(sy / innerHeight, 1.5);
     tx += (mx - tx) * .05; ty += (my - ty) * .05;
     wall.rotation.y = -.42 + tx * .35 + k * 1.1; wall.rotation.x = .12 + ty * .2 - k * .2;
