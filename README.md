@@ -7,6 +7,50 @@ investors: it researches NSE companies from **live market data**, debates them, 
 
 > Educational research only, not investment advice. Paper trades only: no real money, no brokerage connection.
 
+## Chosen vertical
+
+**Challenge: "Signal in the noise"** (hackathon vertical). Persona: a first-time Indian retail investor who sees tips,
+rumours and hype and needs a research assistant that is sourced, calibrated and hard to fool.
+
+## Approach and logic
+
+1. **Rules decide what is trusted; the LLM only reasons over what survives.** Every incoming item (price, financials,
+   RBI/SEBI release, headline, a judge's live item) becomes a `Document` with a source trust score.
+2. **Safety first:** documents pass prompt-injection detection, hidden-text stripping and manipulation scoring (hype,
+   rumour wording, low trust, coordinated posting, uncorroborated severe claims) before any agent sees them. Severe
+   claims trigger a verify-first search of trusted outlets. Failures are quarantined and shown in the UI.
+3. **Debate with evidence:** bull, bear and risk analysts return claims, each with a **verbatim quote**. A mechanical
+   check drops any claim whose quote is not in the cited document. The judge sees verified claims only.
+4. **Forecast:** a walk-forward quant prior is blended with the judge in log-odds, clipped to 25-75%, plus rule-based
+   macro adjustments (e.g. a trusted RBI rate hike lowers rate-sensitive sectors) that name the document that caused them.
+5. **Risk:** position, sector and cash limits plus four stress scenarios are enforced in code; paper orders only.
+6. **Explain:** plain English or Hinglish with a risk disclosure appended every time.
+
+## How the solution works
+
+`signaldesk/pipeline.py: run_desk()` ingests live data, filters, runs the agents, verifies citations, forecasts and builds
+the paper portfolio, returning one JSON-serialisable report. Two front ends use it: a Streamlit app (`app.py`, full live
+run, about two minutes with the real model) and a static site in `public/` (a recorded real run plus a serverless
+`api/assess.py` that runs the real safety filters instantly). If the LLM is unavailable, rule-based fallback agents keep
+the desk working.
+
+## Assumptions
+
+- Forecast target is **relative**: probability a stock beats the Nifty 50 over about 20 trading days (not a price target).
+- Universe is 10 large NSE stocks; data comes from free public sources only (Yahoo Finance, Google News RSS, RBI, SEBI,
+  GDELT). NSE/BSE announcement APIs and Reddit block scripted access, so they are not used and not bypassed.
+- Source trust scores are hand-set priors (e.g. RBI 0.97, anonymous channels 0.2), not learned.
+- Everything is paper trading and educational; nothing is investment advice.
+
+## Testing, security and accessibility
+
+- **Testing:** 27 pytest tests (`tests/`) cover injection and manipulation detection, citation verification, forecasting,
+  portfolio limits, stress tests and an offline end-to-end pipeline run. Run `pytest -q`.
+- **Security:** secrets only via environment variables (`.env` is gitignored), untrusted documents are fenced before
+  reaching the model, the serverless API is standard-library only with input length limits and no stack traces returned.
+- **Accessibility:** semantic HTML, `aria-label`s on charts and decorative layers hidden from screen readers,
+  keyboard-operable buttons, high-contrast navy-on-cream palette, and `prefers-reduced-motion` support in the site.
+
 ## How it meets the 8 requirements
 
 | # | Requirement | Where / how |
