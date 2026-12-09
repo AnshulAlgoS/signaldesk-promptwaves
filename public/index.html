@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SignalDesk · Sourced, calibrated, hard-to-fool AI research</title>
+<meta name="description" content="An autonomous AI research desk for Indian retail investors: live data, cited claims, manipulation resistance, risk-managed paper portfolios. Educational only.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23000'/%3E%3Cpath d='M5 21c4-10 7-10 11 0s7 10 11 0' stroke='%23f5b83d' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="nav">
+  <a class="brand" href="#top"><span class="logo">⌁</span> SignalDesk <span class="tag">DESK v1.0</span></a>
+  <nav>
+    <a href="#desk">Desk</a><a href="#shock">Shock lab</a><a href="#portfolio">Portfolio</a><a href="#explain">Explain</a><a href="#honest">Honest limits</a>
+  </nav>
+  <a class="btn gold sm" id="liveBtn" href="#" target="_blank" rel="noopener">Open live desk</a>
+</header>
+
+<main id="top">
+<section class="hero">
+  <canvas id="globe" aria-hidden="true"></canvas>
+  <div class="wrap hero-copy">
+    <p class="eyebrow"><i></i> AI RESEARCH DESK · LIVE INDIAN MARKETS · promptwaves</p>
+    <h1>Find the signal.<br>Ignore the noise.<br><em>Every claim is checked.</em></h1>
+    <p class="lede">Millions of first-time investors decide from tips and hype. SignalDesk is a multi-agent research desk that cites its sources word for word, commits to honest probabilities, and refuses to be fooled by rumours or hidden instructions.</p>
+    <div class="cta">
+      <a class="btn gold" href="#shock">Try the Market Shock lab</a>
+      <a class="btn" href="#desk">See today's forecasts</a>
+    </div>
+    <dl class="stats" id="heroStats"></dl>
+  </div>
+  <div class="scroll">SCROLL</div>
+</section>
+
+<section class="wrap" id="how">
+  <p class="eyebrow"><i></i> THE PIPELINE</p>
+  <h2>Rules decide what's trusted.<br><span class="dim">AI reasons over what survives.</span></h2>
+  <ol class="pipe">
+    <li><b>01</b><h3>Ingest</h3><p>Live NSE prices, company financials, RBI &amp; SEBI feeds, news. Every item becomes a citable document.</p></li>
+    <li><b>02</b><h3>Filter</h3><p>Prompt-injection, hype, rumours, coordinated posts, unverified severe claims are quarantined before any agent sees them.</p></li>
+    <li><b>03</b><h3>Debate</h3><p>Bull, bear and risk agents argue. A judge sees only <i>verified</i> claims, never raw documents.</p></li>
+    <li><b>04</b><h3>Verify</h3><p>Each claim must quote its source word for word. Invented or unsourced claims are dropped.</p></li>
+    <li><b>05</b><h3>Forecast</h3><p>P(beats Nifty 50 in ~4 weeks), calibrated from walk-forward history and clipped to 25–75%.</p></li>
+    <li><b>06</b><h3>Risk</h3><p>Position, sector and cash limits plus stress tests, enforced in code. Paper trades only.</p></li>
+    <li><b>07</b><h3>Explain</h3><p>Plain English or Hinglish, always with a risk disclosure. Education, not advice.</p></li>
+  </ol>
+</section>
+
+<section class="wrap" id="desk">
+  <p class="eyebrow"><i></i> TODAY'S DESK</p>
+  <h2>Forecasts you can audit.</h2>
+  <p class="sub" id="deskMeta">Loading the latest run…</p>
+  <div id="forecasts" class="forecasts"></div>
+
+  <div class="grid2 gap">
+    <div class="card" id="calCard"></div>
+    <div class="card" id="safetyCard"></div>
+  </div>
+</section>
+
+<section class="wrap" id="shock">
+  <p class="eyebrow"><i></i> MARKET SHOCK LAB</p>
+  <h2>Three attacks. <span class="dim">Real outputs from the real model.</span></h2>
+  <p class="sub">Replayed from an actual run: the same three events judges will throw at the desk. Pick one and press play.</p>
+  <div class="shock-tabs" id="shockTabs" role="tablist"></div>
+  <div class="shock-grid">
+    <div class="term" id="term" aria-live="polite"></div>
+    <div class="card" id="shockChart"></div>
+  </div>
+
+  <div class="card live">
+    <div class="live-head">
+      <div><p class="eyebrow"><i></i> LIVE FEED · TRY YOUR OWN</p>
+      <h3>Add any item. The real filter judges it instantly.</h3></div>
+      <div class="chips" id="examples"></div>
+    </div>
+    <textarea id="liveText" rows="3" placeholder="Paste a rumour, a news snippet, or a poisoned document…"></textarea>
+    <div class="live-row">
+      <input id="liveSource" value="Telegram channel" aria-label="Source">
+      <button class="btn gold" id="liveCheck">Check it</button>
+    </div>
+    <div id="liveOut" class="live-out"></div>
+  </div>
+</section>
+
+<section class="wrap" id="portfolio">
+  <p class="eyebrow"><i></i> RISK-MANAGED PAPER PORTFOLIO</p>
+  <h2>Limits live in code, <span class="dim">not in the prompt.</span></h2>
+  <div class="grid2">
+    <div class="card" id="pfCard"></div>
+    <div class="card" id="stressCard"></div>
+  </div>
+</section>
+
+<section class="wrap" id="explain">
+  <p class="eyebrow"><i></i> EXPLAIN IT SIMPLY</p>
+  <h2>For a first-time investor.</h2>
+  <div class="seg" id="langSeg"><button class="on" data-l="en">English</button><button data-l="hi">Hinglish</button></div>
+  <div class="card prose" id="explainBox"></div>
+</section>
+
+<section class="wrap" id="honest">
+  <p class="eyebrow"><i></i> HONEST LIMITS</p>
+  <h2>What we measured, <span class="dim">and what we won't claim.</span></h2>
+  <div class="grid3">
+    <div class="card"><h3>No proven edge</h3><p>Walk-forward Brier is about coin-flip level. Momentum alone showed no measurable edge, so forecasts are shrunk toward 50% instead of faking confidence.</p></div>
+    <div class="card"><h3>Heuristic filters</h3><p>Strong on common attacks (English, Hinglish, Hindi, lookalike letters, base64, hidden HTML). Not a proof against every adversarial text.</p></div>
+    <div class="card"><h3>Public data only</h3><p>Yahoo Finance, Google News, RBI, SEBI, GDELT. NSE/BSE announcement APIs and Reddit block scripts, so we don't use them.</p></div>
+  </div>
+  <p class="disclosure">Educational research only, not investment advice. Paper trades only: no real money is used. Forecasts are probabilities, not promises. Markets are risky and you can lose money. Talk to a SEBI-registered adviser before investing.</p>
+</section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>SignalDesk · built for promptwaves × jsmyn.labs · built with Claude Code · runtime model: open-weight on NVIDIA NIM</span>
+    <span><a id="ghLink" href="#" target="_blank" rel="noopener">GitHub</a> · <a id="liveLink" href="#" target="_blank" rel="noopener">Live desk (Streamlit)</a></span>
+  </div>
+</footer>
+<script src="assets/app.js"></script>
+</body>
+</html>
