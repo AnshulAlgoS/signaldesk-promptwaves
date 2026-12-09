@@ -93,8 +93,8 @@ function renderPortfolio(p) {
 function renderShock(S) {
   const sh = S.shock, items = sh.items, tabs = $("#shockTabs");
   let cur = 0, timers = [];
-  tabs.innerHTML = items.map((it, i) => `<button class="tab ${i ? "" : "on"}" role="tab" data-i="${i}">${esc(it.name)}</button>`).join("");
-  tabs.addEventListener("click", e => { const b = e.target.closest(".tab"); if (!b) return; cur = +b.dataset.i; [...tabs.children].forEach(c => c.classList.toggle("on", c === b)); play(); });
+  tabs.innerHTML = items.map((it, i) => `<button class="tab ${i ? "" : "on"}" role="tab" aria-selected="${i ? "false" : "true"}" data-i="${i}">${esc(it.name)}</button>`).join("");
+  tabs.addEventListener("click", e => { const b = e.target.closest(".tab"); if (!b) return; cur = +b.dataset.i; [...tabs.children].forEach(c => { c.classList.toggle("on", c === b); c.setAttribute("aria-selected", String(c === b)); }); play(); });
 
   function chart(it) {
     const rows = sh.tickers.map(t => {
@@ -149,7 +149,7 @@ function renderExplain(B) {
     box.innerHTML = fmt(txt.slice(0, cut)) + `<div class="disc">${esc(txt.slice(cut) || DISC)}</div>`;
   };
   set("en");
-  $("#langSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; [...$("#langSeg").children].forEach(c => c.classList.toggle("on", c === b)); set(b.dataset.l); });
+  $("#langSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; [...$("#langSeg").children].forEach(c => { c.classList.toggle("on", c === b); c.setAttribute("aria-pressed", String(c === b)); }); set(b.dataset.l); });
 }
 
 /* ---------------------------------------------------------------- live feed box */

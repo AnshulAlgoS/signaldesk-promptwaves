@@ -147,18 +147,14 @@ def _mentions(doc: Document, ticker: str | None) -> bool:
     return doc.ticker == ticker or base in t or name in t
 
 
-def assess(docs: list[Document], corroborated_ids: set[str] | None = None) -> dict[str, Assessment]:
-    """Score all documents. `corroborated_ids` are docs whose severe claim was verified elsewhere."""
-    corroborated_ids = corroborated_ids or set()
-    out: dict[str, Assessment] = {}
-
-    # coordinated-hype clusters among low-trust docs
+def _coordinated_ids(docs: list[Document]) -> set[str]:
+    """Ids of low-trust documents that form near-duplicate clusters across several sources."""
     low = [d for d in docs if d.trust < 0.5 and d.kind != "price_summary"]
     sh = {d.id: _shingles(d.text) for d in low}
     parent = {d.id: d.id for d in low}
 
     def find(x: str) -> str:
-        """Return the matches of a pattern list in the text."""
+        """Union-find root lookup with path compression."""
         while parent[x] != x:
             parent[x] = parent[parent[x]]
             x = parent[x]
@@ -175,7 +171,15 @@ def assess(docs: list[Document], corroborated_ids: set[str] | None = None) -> di
     for members in clusters.values():
         if len(members) >= 3 and len({m.source for m in members}) >= 2:
             coordinated.update(m.id for m in members)
+    return coordinated
 
+
+def assess(docs: list[Document], corroborated_ids: set[str] | None = None) -> dict[str, Assessment]:
+    """Score all documents. `corroborated_ids` are docs whose severe claim was verified elsewhere."""
+    corroborated_ids = corroborated_ids or set()
+    out: dict[str, Assessment] = {}
+
+    coordinated = _coordinated_ids(docs)
     trusted_docs = [d for d in docs if d.trust >= 0.7]
 
     for d in docs:

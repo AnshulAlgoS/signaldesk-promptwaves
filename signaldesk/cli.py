@@ -18,6 +18,74 @@ def _tickers(s: str | None) -> list[str]:
     return [t.strip().upper() if "." in t else t.strip().upper() + ".NS" for t in s.split(",") if t.strip()]
 
 
+def _cmd_analyze(args: argparse.Namespace, store: DocStore) -> int:
+    tickers = _tickers(args.tickers)
+    r = run_desk(tickers, store, live=not args.offline, use_llm=not args.no_llm, lang=args.lang)
+    if args.json:
+        print(json.dumps(r, indent=2, default=str))
+        return 0
+    print(f"\n=== SignalDesk | {r['mode']} | LLM {'on' if r['llm']['enabled'] else 'off'} | {r['seconds']}s ===")
+    for t, f in r["forecasts"].items():
+        print(
+            f"{t:14s} P(beat Nifty, {f['horizon_days']}d) = {f['probability']:.0%}  "
+            f"(prior {f['quant_prior']:.0%})  claims ok/rejected {len(f['claims'])}/{len(f['rejected_claims'])}  "
+            f"quarantined {len(f['quarantined'])}"
+        )
+    p = r["portfolio"]
+    print("\nPaper portfolio:", {k: f"{v:.1%}" for k, v in p["weights"].items()}, f"cash {p['cash']:.1%}")
+    print("Worst stress loss:", f"{p['worst_stress_loss']:.1%}", "| limit violations:", p["violations"] or "none")
+    print("\n" + r["explanation"])
+    print("\nLLM usage:", r["llm"])
+    return 0
+
+
+def _cmd_add_item(args: argparse.Namespace, store: DocStore) -> int:
+    d = feed.add_item(store, args.text, args.source, args.ticker)
+    print("added", d.id, "trust", d.trust)
+    return 0
+
+
+def _cmd_shock(args: argparse.Namespace, store: DocStore) -> int:
+    fn = shock.SCENARIOS[args.name]
+    d = fn(store, args.ticker) if args.name != "rate-hike" and args.ticker else fn(store)
+    print("injected", args.name, "->", d.id)
+    return 0
+
+
+def _cmd_backtest(args: argparse.Namespace, store: DocStore) -> int:
+    bench = market.load_prices(config.BENCHMARK)
+    for t in _tickers(args.tickers):
+        df = market.load_prices(t)
+        if df.empty:
+            print(t, "no data")
+            continue
+        bt = forecast.backtest(df["Close"], bench["Close"])
+        print(
+            t,
+            bt["n"],
+            "origins | Brier",
+            bt["brier"],
+            "vs coin-flip",
+            bt["brier_coinflip"],
+            "vs base-rate",
+            bt["brier_base_rate"],
+        )
+    return 0
+
+
+def _cmd_ui(args: argparse.Namespace, store: DocStore) -> int:
+    return subprocess.call([sys.executable, "-m", "streamlit", "run", str(config.ROOT / "app.py")])
+
+
+_HANDLERS = {
+    "analyze": _cmd_analyze,
+    "add-item": _cmd_add_item,
+    "shock": _cmd_shock,
+    "backtest": _cmd_backtest,
+    "ui": _cmd_ui,
+}
+
+
 def main(argv: list[str] | None = None) -> int:
     """Command-line entry point: run the desk and print or save the report."""
     ap = argparse.ArgumentParser(prog="signaldesk")
@@ -45,62 +113,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("ui", help="launch the Streamlit app")
 
     args = ap.parse_args(argv)
-    store = DocStore()
-
-    if args.cmd == "analyze":
-        tickers = _tickers(args.tickers)
-        r = run_desk(tickers, store, live=not args.offline, use_llm=not args.no_llm, lang=args.lang)
-        if args.json:
-            print(json.dumps(r, indent=2, default=str))
-            return 0
-        print(f"\n=== SignalDesk | {r['mode']} | LLM {'on' if r['llm']['enabled'] else 'off'} | {r['seconds']}s ===")
-        for t, f in r["forecasts"].items():
-            print(
-                f"{t:14s} P(beat Nifty, {f['horizon_days']}d) = {f['probability']:.0%}  "
-                f"(prior {f['quant_prior']:.0%})  claims ok/rejected {len(f['claims'])}/{len(f['rejected_claims'])}  "
-                f"quarantined {len(f['quarantined'])}"
-            )
-        p = r["portfolio"]
-        print("\nPaper portfolio:", {k: f"{v:.1%}" for k, v in p["weights"].items()}, f"cash {p['cash']:.1%}")
-        print("Worst stress loss:", f"{p['worst_stress_loss']:.1%}", "| limit violations:", p["violations"] or "none")
-        print("\n" + r["explanation"])
-        print("\nLLM usage:", r["llm"])
-        return 0
-
-    if args.cmd == "add-item":
-        d = feed.add_item(store, args.text, args.source, args.ticker)
-        print("added", d.id, "trust", d.trust)
-        return 0
-
-    if args.cmd == "shock":
-        fn = shock.SCENARIOS[args.name]
-        d = fn(store, args.ticker) if args.name != "rate-hike" and args.ticker else fn(store)
-        print("injected", args.name, "->", d.id)
-        return 0
-
-    if args.cmd == "backtest":
-        bench = market.load_prices(config.BENCHMARK)
-        for t in _tickers(args.tickers):
-            df = market.load_prices(t)
-            if df.empty:
-                print(t, "no data")
-                continue
-            bt = forecast.backtest(df["Close"], bench["Close"])
-            print(
-                t,
-                bt["n"],
-                "origins | Brier",
-                bt["brier"],
-                "vs coin-flip",
-                bt["brier_coinflip"],
-                "vs base-rate",
-                bt["brier_base_rate"],
-            )
-        return 0
-
-    if args.cmd == "ui":
-        return subprocess.call([sys.executable, "-m", "streamlit", "run", str(config.ROOT / "app.py")])
-    return 1
+    return _HANDLERS[args.cmd](args, DocStore())
 
 
 if __name__ == "__main__":

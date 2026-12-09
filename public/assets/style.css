@@ -206,3 +206,9 @@ footer{background:var(--navy);color:var(--cream);padding:0 0 26px;font-size:13px
 .strip .cell{animation:flip 6s linear infinite paused}
 .strip.on .cell{animation-play-state:running}
 @keyframes flip{from{transform:rotateY(0)}to{transform:rotateY(360deg)}}
+
+.skip{position:absolute;left:8px;top:-60px;z-index:100;background:#33334A;color:#EBE8DC;padding:10px 16px;font-weight:700;border-radius:4px}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+a:focus-visible,button:focus-visible,textarea:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid #33334A;outline-offset:3px;box-shadow:0 0 0 6px #FFC833}
+main:focus{outline:none}

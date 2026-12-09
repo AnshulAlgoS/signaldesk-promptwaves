@@ -12,15 +12,17 @@
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
-<header class="nav">
-  <a class="brand" href="#top"><span class="logo">⌁</span> SignalDesk <span class="tag">DESK v1.0</span></a>
-  <nav>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="nav" role="banner">
+  <a class="brand" href="#top" aria-label="SignalDesk home"><span class="logo">⌁</span> SignalDesk <span class="tag">DESK v1.0</span></a>
+  <nav aria-label="Primary">
     <a href="#desk">Desk</a><a href="#shock">Shock lab</a><a href="#portfolio">Portfolio</a><a href="#explain">Explain</a>
   </nav>
   <a class="btn gold sm" id="liveBtn" href="#shock">Try live filter</a>
 </header>
 
-<main id="top">
+<main id="main" tabindex="-1">
+<span id="top"></span>
 <section class="hero">
   <div class="wall" aria-hidden="true"></div>
   <div class="wrap hero-copy">
@@ -66,7 +68,7 @@
   <p class="eyebrow"><i></i> MARKET SHOCK LAB</p>
   <h2>Three attacks. <span class="dim">Real outputs from the real model.</span></h2>
   <p class="sub">Replayed from an actual run: the same three events judges will throw at the desk. Pick one and press play.</p>
-  <div class="shock-tabs" id="shockTabs" role="tablist"></div>
+  <div class="shock-tabs" id="shockTabs" role="tablist" aria-label="Market shock scenarios"></div>
   <div class="shock-grid">
     <div class="term" id="term" aria-live="polite"></div>
     <div class="card" id="shockChart"></div>
@@ -78,12 +80,13 @@
       <h3>Add any item. The real filter judges it instantly.</h3></div>
       <div class="chips" id="examples"></div>
     </div>
+    <label class="sr" for="liveText">Text to check for manipulation</label>
     <textarea id="liveText" rows="3" placeholder="Paste a rumour, a news snippet, or a poisoned document…"></textarea>
     <div class="live-row">
       <input id="liveSource" value="Telegram channel" aria-label="Source">
       <button class="btn gold" id="liveCheck">Check it</button>
     </div>
-    <div id="liveOut" class="live-out"></div>
+    <div id="liveOut" class="live-out" role="status" aria-live="polite"></div>
   </div>
 </section>
 
@@ -99,7 +102,7 @@
 <section class="wrap" id="explain">
   <p class="eyebrow"><i></i> EXPLAIN IT SIMPLY</p>
   <h2>For a first-time investor.</h2>
-  <div class="seg" id="langSeg"><button class="on" data-l="en">English</button><button data-l="hi">Hinglish</button></div>
+  <div class="seg" id="langSeg" role="group" aria-label="Explanation language"><button class="on" data-l="en" aria-pressed="true">English</button><button data-l="hi" lang="hi-Latn" aria-pressed="false">Hinglish</button></div>
   <div class="card prose" id="explainBox"></div>
 </section>
 
@@ -109,7 +112,7 @@
 </main>
 
 <footer>
-  <div class="foot-tiles"></div>
+  <div class="foot-tiles" aria-hidden="true"></div>
   <div class="wrap foot">
     <span>SignalDesk · built for promptwaves × jsmyn.labs · built with Claude Code · runtime model: open-weight on NVIDIA NIM</span>
     <span><a id="ghLink" href="#" target="_blank" rel="noopener">GitHub</a> · <a id="liveLink" href="#" target="_blank" rel="noopener">Full live analysis run (Streamlit)</a></span>

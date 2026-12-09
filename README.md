@@ -44,7 +44,7 @@ the desk working.
 
 ## Testing, security and accessibility
 
-- **Testing:** 38 pytest tests (`tests/`, run in GitHub Actions CI) cover injection and manipulation detection, citation verification, forecasting,
+- **Testing:** 47 pytest tests (`tests/`, run in GitHub Actions CI) cover injection and manipulation detection, citation verification, forecasting,
   portfolio limits, stress tests, guardrails, source trust, the serverless API and an offline end-to-end pipeline run. Run `pytest`.
 - **Security:** secrets only via environment variables (`.env` is gitignored), untrusted documents are fenced before
   reaching the model, the serverless API is standard-library only with input length limits and no stack traces returned.
