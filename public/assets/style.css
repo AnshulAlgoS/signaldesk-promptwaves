@@ -212,3 +212,6 @@ footer{background:var(--navy);color:var(--cream);padding:0 0 26px;font-size:13px
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 a:focus-visible,button:focus-visible,textarea:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid #33334A;outline-offset:3px;box-shadow:0 0 0 6px #FFC833}
 main:focus{outline:none}
+
+.btn.navy{background:var(--navy);color:var(--cream)}
+.btn.navy:hover{box-shadow:3px 3px 0 var(--orange)}
