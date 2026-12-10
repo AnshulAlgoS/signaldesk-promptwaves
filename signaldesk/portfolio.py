@@ -46,7 +46,7 @@ def check_limits(weights: dict[str, float], limits: Limits = LIMITS) -> list[str
     for s, w in sectors.items():
         if w > limits.max_sector + 1e-9:
             v.append(f"{s} weight {w:.1%} > sector limit {limits.max_sector:.0%}")
-    if 1 - sum(weights.values()) < limits.min_cash - 1e-9:
+    if 1 - sum(weights.values()) < limits.min_cash - 1e-3:  # weights are rounded to 0.1%
         v.append(f"cash {1 - sum(weights.values()):.1%} < minimum {limits.min_cash:.0%}")
     return v
 

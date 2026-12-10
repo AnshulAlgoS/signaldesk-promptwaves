@@ -116,3 +116,11 @@ def test_tilt_sector_cap_binds_when_universe_is_all_banks():
     pf = build_portfolio(banks, {t: 0.25 for t in banks}, mode="tilt")
     assert sum(pf.weights.values()) <= LIMITS.max_sector + 1e-6
     assert any("sector" in n.lower() for n in pf.notes) and pf.cash > 0.6
+
+
+def test_cash_check_tolerates_display_rounding():
+    from signaldesk.portfolio import check_limits
+
+    weights = {f"T{i}": 0.09 for i in range(10)}  # 90% invested, 10% cash after rounding
+    weights["T0"] = 0.0899
+    assert not any("cash" in v for v in check_limits(weights))
