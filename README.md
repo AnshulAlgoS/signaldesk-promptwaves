@@ -91,6 +91,8 @@ Follow each provider's terms of use. No other market data is used.
   agents, and falls back to them automatically if an API call fails.
 - **AI coding assistant:** this project was written with the help of **Claude Code (Anthropic)**.
 
+Live full-analysis app (Streamlit on Render, first load can take about a minute): https://signaldesk-promptwaves-ulzw.onrender.com
+
 ## Run it
 
 ```bash
