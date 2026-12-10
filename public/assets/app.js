@@ -1,6 +1,5 @@
 /* SignalDesk frontend: vanilla JS, no build step. Renders a REAL snapshot (data/snapshot.json) exported from a live run,
    and calls /api/assess (the real Python safety filters) for the live feed box. */
-const LIVE_URL = "https://signaldesk-promptwaves-gbsojgxhshut2e4xvpkxzz.streamlit.app";
 const GITHUB = "https://github.com/AnshulAlgoS/signaldesk-promptwaves";
 const NAMES = {"RELIANCE.NS":"Reliance Industries","TCS.NS":"Tata Consultancy Services","INFY.NS":"Infosys","WIPRO.NS":"Wipro","HDFCBANK.NS":"HDFC Bank","ICICIBANK.NS":"ICICI Bank","SBIN.NS":"State Bank of India","AXISBANK.NS":"Axis Bank","ITC.NS":"ITC","HINDUNILVR.NS":"Hindustan Unilever","LT.NS":"Larsen & Toubro","BHARTIARTL.NS":"Bharti Airtel","MARUTI.NS":"Maruti Suzuki","TATAMOTORS.NS":"Tata Motors","SUNPHARMA.NS":"Sun Pharma"};
 const SECTORS = {"RELIANCE.NS":"Energy","TCS.NS":"IT","INFY.NS":"IT","WIPRO.NS":"IT","HDFCBANK.NS":"Banks","ICICIBANK.NS":"Banks","SBIN.NS":"Banks","AXISBANK.NS":"Banks","ITC.NS":"FMCG","HINDUNILVR.NS":"FMCG","LT.NS":"Industrials","BHARTIARTL.NS":"Telecom","MARUTI.NS":"Auto","TATAMOTORS.NS":"Auto","SUNPHARMA.NS":"Pharma"};
@@ -12,7 +11,7 @@ const pct = (x, d = 0) => (x * 100).toFixed(d) + "%";
 const name = t => NAMES[t] || t.replace(".NS", "");
 const pts = x => (x >= 0 ? "+" : "") + (x * 100).toFixed(1) + " pts";
 
-$("#liveLink").href = LIVE_URL; $("#ghLink").href = GITHUB;
+$("#ghLink").href = GITHUB;
 
 /* ---------------------------------------------------------------- data */
 fetch("data/snapshot.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(init).catch(e => {
