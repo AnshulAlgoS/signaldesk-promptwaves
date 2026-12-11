@@ -123,15 +123,11 @@ def extract_json(text: str) -> dict:
     start = text.find("{")
     if start < 0:
         raise ValueError("no JSON object in reply")
-    depth = 0
-    for i in range(start, len(text)):
-        if text[i] == "{":
-            depth += 1
-        elif text[i] == "}":
-            depth -= 1
-            if depth == 0:
-                return json.loads(text[start : i + 1])
-    raise ValueError("unterminated JSON object")
+    try:
+        obj, _ = json.JSONDecoder().raw_decode(text[start:])  # respects braces inside strings
+    except json.JSONDecodeError as e:
+        raise ValueError("unterminated or invalid JSON object") from e
+    return obj
 
 
 def chat_json(system: str, user: str, **kw) -> dict:
