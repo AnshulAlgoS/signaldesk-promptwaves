@@ -5,6 +5,12 @@ investors: it researches NSE companies from **live market data**, debates them, 
 **cites every claim**, **rejects manipulation**, builds a **risk-managed paper portfolio**, and explains it in plain language
 (English or Hinglish).
 
+## Team and my contribution
+
+Built by team **AtenRise** for promptwaves × jsmyn.labs. This repository is Anshul Saxena's (@AnshulAlgoS) entry.
+
+**My contribution:** I led the project and worked on every part. I designed the filter-first pipeline, ran the real data and Market Shock experiment, built and deployed the Vercel site and the Render app, added the forecast ledger and voice features, and wrote the tests and CI.
+
 ## Chosen vertical
 
 **Challenge: "Signal in the noise"** (hackathon vertical). Persona: a first-time Indian retail investor who sees tips,
