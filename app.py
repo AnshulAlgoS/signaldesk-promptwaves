@@ -9,7 +9,7 @@ from signaldesk.pipeline import run_desk
 from signaldesk.store import DocStore
 
 st.set_page_config(page_title="SignalDesk", page_icon="📈", layout="wide")
-st.markdown(ui_theme.CSS, unsafe_allow_html=True)
+ui_theme.inject(st)
 st.markdown(ui_theme.hero_html(guardrails.DISCLOSURE), unsafe_allow_html=True)
 
 store = DocStore()

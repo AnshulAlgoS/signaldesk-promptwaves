@@ -71,3 +71,21 @@ def footer_html() -> str:
         f'<a href="{REPO_URL}" target="_blank" rel="noopener">GitHub</a></span>'
         '<div class="sd-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>'
     )
+
+
+def minified_css() -> str:
+    """The stylesheet on one line (no blank or indented lines), so no markdown parser can mistake it for text."""
+    import re
+
+    body = CSS.split("<style>", 1)[1].rsplit("</style>", 1)[0]
+    body = re.sub(r"/\*.*?\*/", "", body, flags=re.S)
+    return "<style>" + re.sub(r"\s*\n\s*", " ", body).strip() + "</style>"
+
+
+def inject(st) -> None:
+    """Add the theme to a Streamlit page: st.html when available (it never shows CSS as text), else markdown."""
+    css = minified_css()
+    if hasattr(st, "html"):
+        st.html(css)
+    else:  # old Streamlit
+        st.markdown(css, unsafe_allow_html=True)
