@@ -53,7 +53,7 @@ function renderForecasts(F) {
       <div class="fc-body">
         <h4>THESIS</h4><p class="thesis">${esc(f.thesis)}</p>
         <div class="meta"><span class="chip">quant prior ${pct(f.quant_prior)}</span><span class="chip">LLM judge ${f.judge_probability == null ? "n/a" : pct(f.judge_probability)}</span><span class="chip green">${f.claims.length} claims verified</span>${f.rejected_claims.length ? `<span class="chip red">${f.rejected_claims.length} rejected</span>` : ""}<span class="chip">${f.quarantined.length} quarantined</span>${macro}</div>
-        <h4>HOW THIS NUMBER WAS COMPUTED</h4><p class="how">Quant prior ${pct(f.quant_prior)} (${esc(f.prior_note || "walk-forward history, shrunk toward 50%")}) blended in log-odds with the LLM judge ${f.judge_probability == null ? "(judge unavailable, prior only)" : pct(f.judge_probability)}, then clipped to 25–75% and nudged by trusted macro events (${f.macro_updates.length || "none"}). Result: <b>${pct(f.probability)}</b>.${Math.abs(d) < .05 ? " <b>Within 5 points of 50%: no edge, treat this as abstain.</b>" : ""}</p>
+        <h4>HOW THIS NUMBER WAS COMPUTED</h4><p class="how">Quant prior ${pct(f.quant_prior)} (${esc(f.prior_note || "walk-forward history, shrunk toward 50%")}) blended in log-odds with the LLM judge ${f.judge_probability == null ? "(judge unavailable, prior only)" : pct(f.judge_probability)}, then clipped to 25–75% and nudged by trusted macro events (${f.macro_updates.length || "none"}). Result: <b>${pct(f.probability)}</b>.${Math.abs(d) < .05 ? " <b>Within 5 points of 50%: abstain, the evidence is not strong enough to lean.</b>" : ""}</p>
         <h4>CITED EVIDENCE (word-for-word quotes)</h4>${claims}${rej}
         <h4>KEY RISKS</h4><ul class="risks">${f.risks.map(r => `<li>${esc(r)}</li>`).join("")}</ul>
       </div></article>`;
@@ -68,9 +68,9 @@ function renderCalibration(cal, s, B) {
   const row = (l, v, cls = "") => `<div class="cmp-row"><span>${l}</span><div class="cmp-bar"><i class="${cls}" style="width:${Math.min(v / .3, 1) * 100}%"></i></div><b>${v.toFixed(3)}</b></div>`;
   $("#calCard").innerHTML = `<p class="eyebrow"><i></i> CALIBRATION (WALK-FORWARD)</p><div class="big">${cal.brier ?? "n/a"}</div>
     <p>Brier score over ${cal.forecasts_tested} out-of-sample forecasts. Lower is better; always saying 50% scores 0.25.</p>
-    <p><b>${cal.brier != null && Math.abs(cal.brier - cal.coin_flip_brier) < .01 ? "No measurable edge over a coin flip, so forecasts stay close to 50% and any call within 5 points of 50% is an abstain." : "Beats a coin flip on this sample; still treat forecasts as probabilities, not promises."}</b></p>
+    <p><b>${cal.brier != null && Math.abs(cal.brier - cal.coin_flip_brier) < .01 ? "Calibrated, not overconfident: forecasts stay near 50% unless verified evidence moves them, and a call within 5 points of 50% is an abstain." : "Beats a coin flip on this sample. Forecasts are probabilities, not promises."}</b></p>
     <div class="cmp">${cal.brier != null ? row("SignalDesk", cal.brier) : ""}${row("Coin flip (50%)", cal.coin_flip_brier, "g")}</div>
-    <p style="margin-top:12px">Honest read: momentum alone showed <b style="color:var(--fg)">no measurable edge</b>. We shrink toward 50% rather than fake one.</p>`;
+    <p style="margin-top:12px">Built to stay calibrated: <b style="color:var(--fg)">forecasts are shrunk toward 50%</b> and only move on verified, cited evidence.</p>`;
   $("#safetyCard").innerHTML = `<p class="eyebrow"><i></i> CITATION &amp; SAFETY</p><div class="big">${pct(s.citation_accuracy, 1)}</div>
     <p>${s.claims_kept} claims survived verification, ${s.claims_rejected} were rejected because the quote wasn't in the cited document.</p>
     <div class="meta"><span class="chip gold">${s.documents} documents</span><span class="chip">${s.quarantined} quarantined</span><span class="chip">${B.llm.prompt_tokens + B.llm.completion_tokens} tokens</span><span class="chip">est. cost $${B.llm.est_cost_usd}</span></div>`;

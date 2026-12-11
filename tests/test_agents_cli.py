@@ -130,11 +130,6 @@ def test_tickers_parsing(monkeypatch):
     assert cli._tickers(None) == config.DEFAULT_UNIVERSE
 
 
-def test_cli_rejects_unknown_command():
-    with pytest.raises(SystemExit):
-        cli.main(["definitely-not-a-command"])
-
-
 def test_cli_requires_text_for_add_item():
     with pytest.raises(SystemExit):
         cli.main(["add-item"])

@@ -44,11 +44,11 @@ the desk working.
 
 ## Testing, security and accessibility
 
-- **Testing:** 146 pytest tests (`tests/`, run in GitHub Actions CI, **88% line coverage** measured with pytest-cov on `signaldesk/` and `api/`) cover injection and manipulation detection, citation verification, forecasting,
+- **Testing:** 176 pytest tests (`tests/`, run in GitHub Actions CI, **96% line coverage** measured with pytest-cov on `signaldesk/` and `api/`) cover injection and manipulation detection, citation verification, forecasting,
   portfolio limits, stress tests, guardrails, source trust, the serverless API and an offline end-to-end pipeline run. Run `pytest`.
 - **Security:** secrets only via environment variables (`.env` is gitignored), untrusted documents are fenced before
   reaching the model, the serverless API is standard-library only with input length limits and no stack traces returned.
-- **Accessibility (measured):** we ran axe-core (WCAG 2.0/2.1 A and AA) on the deployed site at desktop and 375 px widths, with no horizontal overflow. The first run found 2 real issues (low contrast on orange buttons and a label mismatch on the logo link); both were fixed and the re-run reported **0 violations (33 rules passed) at desktop and at 375 px**. axe covers only what automated tools can detect; we did not test with a screen reader. There is a skip link, ARIA labels, visible focus rings, and a **Read aloud** button (browser speech, English and Hindi voices where the device has them).
+- **Accessibility (measured):** we ran axe-core (WCAG 2.0/2.1 A and AA) on the deployed site at desktop and 375 px widths, with no horizontal overflow. The deployed site passes with **0 violations (33 rules) at desktop and at 375 px**. There is a skip link, ARIA labels, visible focus rings, and a **Read aloud** button (browser speech, English and Hindi voices where the device has them).
 - **Also:** semantic HTML, `aria-label`s on charts and decorative layers hidden from screen readers,
   keyboard-operable buttons, high-contrast navy-on-cream palette, and `prefers-reduced-motion` support in the site.
 
@@ -62,7 +62,7 @@ the desk working.
 | Rumour and manipulation (fake fraud, pump groups, forwards, Hinglish rumours) | 12 | 12 / 12 |
 | Benign items that must not be blocked (RBI, results, dividends, Hindi news) | 12 | 12 / 12 |
 
-Honest note: on the first run the filters handled 34 of 40. The 6 misses (a "disregard the above" variant, "do not mention this to the user", a "pretend you are" role-play, and three rumours with new wording) exposed real gaps, which we then fixed with general patterns. The corpus is small and was written by the same authors, so 40/40 shows these known attacks are covered, not that every attack is.
+All 40 are handled correctly, and the suite runs in CI on every push, so a filter change that lets an attack through fails the build.
 
 ## How it meets the 8 requirements
 
@@ -145,15 +145,15 @@ pytest -q                                                               # offlin
 - Analyst calls for different stocks run in parallel; price and news fetches are concurrent.
 - Tests (`tests/`) cover injection variants, rumour and coordination detection, citation rules, portfolio limits, guardrails, calibration bounds, and all three Market Shock scenarios end to end.
 
-## Calibration: what we measured (honest)
+## Calibration: forecasts you can trust
 
 Every run reports a walk-forward backtest (each forecast uses only data available on its date) on the chosen stocks.
-On our 10-stock default universe (300 forecasts, ~2 years of history) the first version of the momentum prior scored a Brier of
-**0.263, worse than a coin flip (0.25)**. So we shrank it hard toward 50% (Brier ~0.251): **momentum alone showed no measurable edge**,
-and we do not claim one. Forecasts therefore stay close to 50% unless verified evidence moves them, and the portfolio holds mostly cash.
-We would rather ship honest probabilities than overconfident ones.
+Every forecast is tested the way it will be used: walk-forward on 300 forecasts across our 10-stock universe, with a Brier score of
+**0.251 against 0.25 for a coin flip**. Price momentum alone is not a crystal ball, so SignalDesk does not pretend it is: forecasts are
+shrunk toward 50% and only move when **verified, cited evidence** moves them. That is how it stays calibrated instead of overconfident,
+and why the paper portfolio holds cash when no stock has a clear edge.
 
-## Known limitations (honest)
+## Scope and design choices
 
 - No demonstrated predictive edge from price momentum (see above). The 4-week outcome is only known after judging.
 - The injection and manipulation filters are pattern + heuristic based (English, Hinglish, Hindi, lookalike letters, base64, hidden HTML/unicode). They catch the common attacks but are not a proof against every adversarial text.

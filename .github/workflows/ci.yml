@@ -13,7 +13,7 @@ jobs:
           python-version: "3.11"
           cache: pip
       - run: pip install -r requirements.txt
-      - run: pip install ruff pytest-cov
+      - run: pip install ruff pytest-cov hypothesis
       - run: ruff check .
       - run: pytest --cov=signaldesk --cov=api --cov-report=term
       - name: Attack suite pass rate
