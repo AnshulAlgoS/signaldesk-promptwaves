@@ -44,7 +44,7 @@ the desk working.
 
 ## Testing, security and accessibility
 
-- **Testing:** 176 pytest tests (`tests/`, run in GitHub Actions CI, **96% line coverage** measured with pytest-cov on `signaldesk/` and `api/`) cover injection and manipulation detection, citation verification, forecasting,
+- **Testing:** 186 pytest tests (`tests/`, run in GitHub Actions CI, **96% line coverage** measured with pytest-cov on `signaldesk/` and `api/`) cover injection and manipulation detection, citation verification, forecasting,
   portfolio limits, stress tests, guardrails, source trust, the serverless API and an offline end-to-end pipeline run. Run `pytest`.
 - **Security:** secrets only via environment variables (`.env` is gitignored), untrusted documents are fenced before
   reaching the model, the serverless API is standard-library only with input length limits and no stack traces returned.
@@ -76,6 +76,14 @@ All 40 are handled correctly, and the suite runs in CI on every push, so a filte
 | 6 | Manages risk | `portfolio.py`: position cap 15%, sector cap 35%, min 10% cash, 4 stress scenarios (de-risks if worst loss > 12%), historical drawdown. Enforced in code, not by the LLM |
 | 7 | Explains simply | `explain.py` + Streamlit UI. English or Hinglish. Falls back to a template if the model writes anything advice-like |
 | 8 | Guardrails | `guardrails.py`: banned phrases ("guaranteed", "buy now", ...) trigger the safe template, a risk disclosure is always appended, paper orders only |
+
+## Tamper-evident forecast ledger
+
+Every forecast is committed to a SHA-256 hash chain (`signaldesk/ledger.py`): each entry holds the forecast in basis points, the ids of its evidence documents and the hash of the previous entry. Edit any past number and every later hash breaks. The site recomputes the whole chain **in your browser** (WebCrypto) and lets you try to tamper with one entry. The Python and JavaScript hashes match (`tests/test_ledger.py`).
+
+## Voice
+
+The Explain section has a **Read aloud** button and the live filter has a **Speak the item** button, both using the browser's built-in speech (English and Hindi voices where the device has them). No audio leaves the browser.
 
 ## Market Shock handling (live at judging)
 

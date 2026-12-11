@@ -76,6 +76,7 @@ def main():
     for d in (rate, fraud, poison):
         store.delete(d.id)
 
+    # base["ledger"] is already built by run_desk() from the same forecasts
     snap = {
         "generated_at": time.strftime("%Y-%m-%d %H:%M IST"),
         "base": base,

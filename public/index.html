@@ -16,7 +16,7 @@
 <header class="nav" role="banner">
   <a class="brand" href="#top"><span class="logo">⌁</span> SignalDesk <span class="tag">DESK v1.0</span></a>
   <nav aria-label="Primary">
-    <a href="#desk">Desk</a><a href="#shock">Shock lab</a><a href="#portfolio">Portfolio</a><a href="#explain">Explain</a>
+    <a href="#desk">Desk</a><a href="#shock">Shock lab</a><a href="#portfolio">Portfolio</a><a href="#ledger">Ledger</a><a href="#explain">Explain</a>
   </nav>
   <a class="btn gold sm" id="liveBtn" href="#shock">Try live filter</a>
   <a class="btn sm" id="runBtn" href="https://signaldesk-promptwaves-ulzw.onrender.com" target="_blank" rel="noopener">Run live analysis</a>
@@ -86,10 +86,24 @@
     <textarea id="liveText" rows="3" placeholder="Paste a rumour, a news snippet, or a poisoned document…"></textarea>
     <div class="live-row">
       <input id="liveSource" value="Telegram channel" aria-label="Source">
+      <button class="btn" id="micBtn" type="button" aria-pressed="false">Speak the item</button>
       <button class="btn gold" id="liveCheck">Check it</button>
     </div>
     <div id="liveOut" class="live-out" role="status" aria-live="polite"></div>
   </div>
+</section>
+
+<section class="wrap" id="ledger">
+  <p class="eyebrow"><i></i> TAMPER-EVIDENT FORECAST LEDGER</p>
+  <h2>Every forecast is hash-chained, <span class="dim">so nobody can quietly edit it.</span></h2>
+  <p class="lede" style="max-width:62ch">Each forecast is committed with the ids of its evidence and the hash of the one before it (SHA-256). Verify the chain here, in your own browser, then try changing one number.</p>
+  <div class="live-row" style="margin:14px 0">
+    <button class="btn gold" id="ledgerVerify" type="button">Verify chain</button>
+    <button class="btn" id="ledgerTamper" type="button">Edit one forecast</button>
+    <button class="btn sm" id="ledgerReset" type="button">Reset</button>
+  </div>
+  <div id="ledgerStatus" class="live-out" role="status" aria-live="polite"></div>
+  <div class="card" style="overflow-x:auto"><table id="ledgerTable" class="ledger"><caption class="sr">Forecast ledger entries</caption></table></div>
 </section>
 
 <section class="wrap" id="portfolio">
@@ -114,11 +128,39 @@
 </section>
 </main>
 
-<footer>
-  <div class="foot-tiles" aria-hidden="true"></div>
-  <div class="wrap foot">
-    <span>SignalDesk · built for promptwaves × jsmyn.labs · runtime model: open-weight on NVIDIA NIM</span>
-    <span><a id="ghLink" href="#" target="_blank" rel="noopener">GitHub</a> · <a id="liveLink" href="https://signaldesk-promptwaves-ulzw.onrender.com" target="_blank" rel="noopener">Full live analysis (opens in about a minute)</a></span>
+<footer class="site-foot" id="siteFoot">
+  <div class="foot-scene" aria-hidden="true">
+    <div class="foot-float" id="footFloat"></div>
+    <div class="cube-wrap"><div class="cube" id="footCube">
+      <div class="face f1"></div><div class="face f2"></div><div class="face f3"></div>
+      <div class="face f4"></div><div class="face f5"></div><div class="face f6"></div>
+    </div></div>
+    <div class="signal-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <p class="foot-word">SignalDesk</p>
+      <p>Find the signal. Ignore the noise.<br>Every claim is checked.</p>
+      <p class="foot-note">Built for promptwaves × jsmyn.labs by team AtenRise.</p>
+    </div>
+    <nav class="foot-col" aria-label="Footer sections">
+      <h3>Explore</h3>
+      <a href="#desk">Forecasts</a><a href="#shock">Market Shock lab</a><a href="#ledger">Forecast ledger</a><a href="#portfolio">Paper portfolio</a><a href="#explain">Explain simply</a>
+    </nav>
+    <nav class="foot-col" aria-label="Project links">
+      <h3>Project</h3>
+      <a id="liveLink" href="https://signaldesk-promptwaves-ulzw.onrender.com" target="_blank" rel="noopener">Run the full live analysis</a>
+      <a id="ghLink" href="https://github.com/AnshulAlgoS/signaldesk-promptwaves" target="_blank" rel="noopener">GitHub repository</a>
+      <a href="https://youtu.be/VAhPUj8Igjw" target="_blank" rel="noopener">Demo video</a>
+    </nav>
+    <div class="foot-col">
+      <h3>Data sources</h3>
+      <span>Yahoo Finance, Google News</span><span>RBI and SEBI feeds, GDELT</span><span>Open-weight model on NVIDIA NIM</span>
+    </div>
+  </div>
+  <div class="wrap foot-base">
+    <span>Educational research only, not investment advice. Paper trades only.</span>
+    <a href="#top" class="to-top">Back to top ↑</a>
   </div>
 </footer>
 <script src="assets/tiles.js"></script>

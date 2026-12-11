@@ -9,7 +9,7 @@ from functools import partial
 
 import pandas as pd
 
-from . import agents, config, forecast, llm, macro, market
+from . import agents, config, forecast, ledger, llm, macro, market
 from . import explain as explain_mod
 from .citations import citation_accuracy, verify_all
 from .portfolio import build_portfolio
@@ -266,6 +266,7 @@ def run_desk(
         },
         "log": log,
     }
+    report["ledger"] = ledger.build_ledger(forecasts, report["generated_at"])
     report["explanation"] = explain_mod.explain(report, lang, use_llm)
     report["seconds"] = round(time.time() - t0, 1)
     return report

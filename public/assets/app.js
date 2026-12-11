@@ -35,6 +35,7 @@ function init(S) {
   renderShock(S);
   renderExplain(B);
   wireLive();
+  wireLedger(S);
 }
 
 function renderForecasts(F) {
@@ -195,5 +196,44 @@ function wireLive() {
     const u = new SpeechSynthesisUtterance(box.innerText); u.lang = hi ? "hi-IN" : "en-IN"; u.rate = .95;
     u.onend = () => { btn.setAttribute("aria-pressed", "false"); btn.textContent = "Read aloud"; };
     btn.setAttribute("aria-pressed", "true"); btn.textContent = "Stop reading"; synth.speak(u);
+  });
+})();
+
+/* ---------------------------------------------------------------- tamper-evident ledger (verified in the browser) */
+function wireLedger(S) {
+  const chain0 = (S.base.ledger || []), tbl = $("#ledgerTable"); if (!tbl || !chain0.length) return;
+  const GENESIS = "0".repeat(64); let chain = JSON.parse(JSON.stringify(chain0));
+  const canon = o => { const b = {...o}; delete b.hash; return JSON.stringify(Object.keys(b).sort().reduce((a, k) => (a[k] = b[k], a), {})); };
+  const sha = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(x => x.toString(16).padStart(2, "0")).join("");
+  async function check() {
+    let prev = GENESIS;
+    for (const e of chain) { if (e.prev !== prev || e.hash !== await sha(canon(e))) return e.index; prev = e.hash; }
+    return null;
+  }
+  function draw(bad) {
+    tbl.innerHTML = `<caption class="sr">Forecast ledger entries</caption><tr><th>#</th><th>Stock</th><th>P(beat Nifty)</th><th>Evidence docs</th><th>Prev hash</th><th>Hash</th></tr>` +
+      chain.map(e => `<tr class="${bad === e.index ? "bad" : bad != null && e.index > bad ? "broken" : ""}"><td>${e.index}</td><td>${esc(e.ticker.replace(".NS", ""))}</td><td>${(e.p_bp / 100).toFixed(2)}%</td><td>${e.evidence.length}</td><td>${e.prev.slice(0, 10)}…</td><td>${e.hash.slice(0, 10)}…</td></tr>`).join("");
+  }
+  const say = (ok, msg) => { $("#ledgerStatus").innerHTML = `<span class="pill ${ok ? "a" : "q"}">${ok ? "CHAIN VALID" : "TAMPERING DETECTED"}</span> <span>${msg}</span>`; };
+  $("#ledgerVerify").onclick = async () => { const b = await check(); draw(b); b == null ? say(true, `All ${chain.length} entries recomputed with SHA-256 in your browser: every hash matches.`) : say(false, `Entry #${b} does not match its hash; every entry after it is also invalid.`); };
+  $("#ledgerTamper").onclick = async () => { const i = Math.min(2, chain.length - 1); chain[i].p_bp = Math.min(7500, chain[i].p_bp + 900); const b = await check(); draw(b); say(false, `You changed ${chain[i].ticker.replace(".NS", "")} to ${(chain[i].p_bp / 100).toFixed(2)}%. The chain breaks at entry #${b}.`); };
+  $("#ledgerReset").onclick = () => { chain = JSON.parse(JSON.stringify(chain0)); draw(null); $("#ledgerStatus").innerHTML = ""; };
+  draw(null);
+}
+
+/* ---------------------------------------------------------------- voice input for the live filter (browser speech) */
+(() => {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition, btn = document.getElementById("micBtn");
+  if (!btn) return;
+  if (!SR) { btn.hidden = true; return; }
+  let rec = null;
+  btn.addEventListener("click", () => {
+    if (rec) { rec.stop(); return; }
+    rec = new SR(); rec.lang = document.querySelector("#langSeg .on")?.dataset.l === "hi" ? "hi-IN" : "en-IN"; rec.interimResults = false;
+    btn.setAttribute("aria-pressed", "true"); btn.textContent = "Listening… tap to stop";
+    rec.onresult = e => { const box = document.getElementById("liveText"); box.value = (box.value + " " + e.results[0][0].transcript).trim(); };
+    rec.onend = () => { rec = null; btn.setAttribute("aria-pressed", "false"); btn.textContent = "Speak the item"; };
+    rec.onerror = () => { rec = null; btn.setAttribute("aria-pressed", "false"); btn.textContent = "Speak the item"; };
+    rec.start();
   });
 })();

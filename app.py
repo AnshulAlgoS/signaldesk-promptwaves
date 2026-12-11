@@ -4,13 +4,13 @@ plain-language explanation, and the live feed box judges use to inject items and
 import pandas as pd
 import streamlit as st
 
-from signaldesk import config, feed, guardrails, llm, shock
+from signaldesk import config, feed, guardrails, llm, shock, ui_theme
 from signaldesk.pipeline import run_desk
 from signaldesk.store import DocStore
 
 st.set_page_config(page_title="SignalDesk", page_icon="📈", layout="wide")
-st.title("SignalDesk: find the signal, ignore the noise")
-st.caption("Autonomous AI research desk for Indian retail investors. " + guardrails.DISCLOSURE)
+st.markdown(ui_theme.CSS, unsafe_allow_html=True)
+st.markdown(ui_theme.hero_html(guardrails.DISCLOSURE), unsafe_allow_html=True)
 
 store = DocStore()
 
@@ -175,3 +175,5 @@ with tab_b:
         )
     else:
         st.info("Not enough price history to backtest.")
+
+st.markdown(ui_theme.footer_html(), unsafe_allow_html=True)

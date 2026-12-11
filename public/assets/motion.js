@@ -42,3 +42,19 @@
     });
   }).observe(document.getElementById("heroStats"), {childList: true});
 })();
+
+/* 3D footer: mosaic cube faces, floating tiles, mouse parallax */
+(function () {
+  const foot = document.getElementById("siteFoot"); if (!foot || !window.Tiles) return;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const T = window.Tiles.TYPES;
+  foot.querySelectorAll(".cube .face").forEach((f, i) => { f.style.backgroundImage = `url(${window.Tiles.url(T[i % T.length], 200)})`; });
+  const bars = foot.querySelectorAll(".signal-bars i"); bars.forEach((b, i) => { b.style.setProperty("--n", i); b.style.setProperty("--h", (46 + ((i * 37) % 40)) + "px"); });
+  const fl = document.getElementById("footFloat");
+  const spots = [[6, 18, 48, -60, -10], [14, 62, 38, 40, 12], [24, 30, 30, -20, 6], [76, 20, 52, -80, 14], [86, 58, 40, 60, -8], [66, 66, 30, 20, 10], [40, 12, 34, -40, -14], [52, 74, 36, 30, 8]];
+  spots.forEach(([x, y, s, z, r], i) => { const e = window.Tiles.el(T[i % T.length]); e.style.cssText = `left:${x}%;top:${y}%;--s:${s}px;--z:${z}px;--r:${r}deg;--d:${6 + (i % 4)}s;--dl:${-i}s`; fl.appendChild(e); });
+  if (reduce) return;
+  const scene = foot.querySelector(".foot-scene");
+  scene.addEventListener("pointermove", e => { const r = scene.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; fl.style.transform = `rotateY(${x * 14}deg) rotateX(${-y * 10}deg)`; });
+  scene.addEventListener("pointerleave", () => { fl.style.transform = ""; });
+})();
