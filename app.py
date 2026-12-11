@@ -4,13 +4,13 @@ plain-language explanation, and the live feed box judges use to inject items and
 import pandas as pd
 import streamlit as st
 
-from signaldesk import config, feed, guardrails, llm, shock, ui_theme
+from signaldesk import config, feed, llm, shock, ui_theme
 from signaldesk.pipeline import run_desk
 from signaldesk.store import DocStore
 
 st.set_page_config(page_title="SignalDesk", page_icon="📈", layout="wide")
 ui_theme.inject(st)
-st.markdown(ui_theme.hero_html(guardrails.DISCLOSURE), unsafe_allow_html=True)
+st.markdown(ui_theme.hero_html(), unsafe_allow_html=True)
 
 store = DocStore()
 

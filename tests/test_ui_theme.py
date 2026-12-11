@@ -1,6 +1,6 @@
 """The Streamlit theme must be injectable without ever showing CSS as page text."""
 
-from signaldesk import guardrails, ui_theme
+from signaldesk import ui_theme
 
 
 def test_minified_css_is_one_clean_style_block():
@@ -35,7 +35,7 @@ def test_inject_prefers_st_html_and_falls_back_to_markdown():
     assert n.got[0][0] == "html" and o.got[0][0] == "md" and o.got[0][2] is True
 
 
-def test_hero_and_footer_carry_the_disclosure_and_links():
-    hero = ui_theme.hero_html(guardrails.DISCLOSURE)
-    assert "not investment advice" in hero.lower() and ui_theme.SITE_URL in hero and ui_theme.REPO_URL in hero
+def test_hero_and_footer_carry_the_links():
+    hero = ui_theme.hero_html()
+    assert ui_theme.SITE_URL in hero and ui_theme.REPO_URL in hero and "sd-hero" in hero
     assert "sd-foot" in ui_theme.footer_html()

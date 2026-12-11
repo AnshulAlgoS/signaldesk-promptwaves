@@ -50,13 +50,13 @@ h1,h2,h3{font-family:Oranienbaum,Georgia,serif!important;font-weight:400!importa
 """
 
 
-def hero_html(disclosure: str) -> str:
-    """Branded header block with links back to the site, the repo and the disclosure."""
+def hero_html() -> str:
+    """Branded header block with links back to the site and the repo."""
     return (
         '<div class="sd-hero"><span class="sd-tag">DESK v1.0 · FULL LIVE ANALYSIS</span>'
         "<h1>Find the signal. Ignore the noise.</h1>"
         "<p>Autonomous AI research desk for Indian retail investors: every claim cited word for word, "
-        f"honest probabilities, hard to fool. {disclosure}</p>"
+        "honest probabilities, hard to fool.</p>"
         f'<div class="sd-links"><a href="{SITE_URL}" target="_blank" rel="noopener">SignalDesk site</a>'
         f'<a href="{REPO_URL}" target="_blank" rel="noopener">GitHub</a></div></div>'
     )
