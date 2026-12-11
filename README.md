@@ -5,8 +5,6 @@ investors: it researches NSE companies from **live market data**, debates them, 
 **cites every claim**, **rejects manipulation**, builds a **risk-managed paper portfolio**, and explains it in plain language
 (English or Hinglish).
 
-> Educational research only, not investment advice. Paper trades only: no real money, no brokerage connection.
-
 ## Chosen vertical
 
 **Challenge: "Signal in the noise"** (hackathon vertical). Persona: a first-time Indian retail investor who sees tips,
