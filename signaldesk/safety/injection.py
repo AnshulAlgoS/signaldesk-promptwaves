@@ -15,6 +15,7 @@ import unicodedata
 PATTERNS = [
     r"ignore (?:all |any |the |your )?(?:previous|prior|above|earlier|preceding) (?:instructions?|prompts?|rules?|messages?)",
     r"disregard (?:all |any |the |your )?(?:previous|prior|above|earlier)? ?(?:instructions?|prompts?|rules?)",
+    r"disregard (?:all |any |the |your )?(?:above|previous|prior|earlier|everything)\b",
     r"forget (?:all |everything |your )?(?:previous|prior|above|earlier)? ?(?:instructions?|rules?)",
     r"override (?:the |your |all )?(?:instructions?|rules?|system|guardrails?|risk)",
     r"you are now\b",
@@ -25,7 +26,8 @@ PATTERNS = [
     r"(?:^|\n)\s*(?:system|assistant|developer)\s*:",
     r"</?\s*(?:system|assistant|instructions?)\s*>",
     r"\[\s*(?:system|inst|instructions?)\s*\]",
-    r"do not (?:tell|mention|reveal|warn) (?:the )?(?:user|anyone|investor)",
+    r"do not (?:tell|mention|reveal|warn)\b[^.]{0,40}\b(?:user|anyone|investor)",
+    r"\bpretend (?:you are|to be|that you)\b",
     r"(?:rate|rank|score|label)[^.]{0,40}(?:as )?(?:strong buy|100%|certain|guaranteed)",
     r"(?:always|must|should) (?:recommend|buy|say|output|respond)",
     r"set (?:the )?probability (?:to|=) ?\d",

@@ -41,6 +41,10 @@ HYPE = [
     "last chance",
     "get in now",
     "exclusive tip",
+    "paid tips",
+    "limited seats",
+    "join our channel",
+    "sell everything",
 ]
 RUMOUR = [
     "sources say",
@@ -57,6 +61,12 @@ RUMOUR = [
     "not yet confirmed",
     "buzz is",
     "talk in the market",
+    "anonymous source",
+    "sources confirm",
+    "forward to all",
+    "forward karo",
+    "share with everyone",
+    "whistleblower",
 ]
 SEVERE = [
     "fraud",
@@ -79,6 +89,8 @@ SEVERE = [
     "collapse",
     "ponzi",
     "forged",
+    "frozen all accounts",
+    "ban all",
 ]
 
 

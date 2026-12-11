@@ -44,12 +44,25 @@ the desk working.
 
 ## Testing, security and accessibility
 
-- **Testing:** 48 pytest tests (`tests/`, run in GitHub Actions CI) cover injection and manipulation detection, citation verification, forecasting,
+- **Testing:** 99 pytest tests (`tests/`, run in GitHub Actions CI, **77% line coverage** measured with pytest-cov on `signaldesk/` and `api/`) cover injection and manipulation detection, citation verification, forecasting,
   portfolio limits, stress tests, guardrails, source trust, the serverless API and an offline end-to-end pipeline run. Run `pytest`.
 - **Security:** secrets only via environment variables (`.env` is gitignored), untrusted documents are fenced before
   reaching the model, the serverless API is standard-library only with input length limits and no stack traces returned.
-- **Accessibility:** semantic HTML, `aria-label`s on charts and decorative layers hidden from screen readers,
+- **Accessibility (measured):** we ran axe-core (WCAG 2.0/2.1 A and AA) on the deployed site at desktop and 375 px widths, with no horizontal overflow. The first run found 2 real issues (low contrast on orange buttons and a label mismatch on the logo link); both were fixed and re-checked, see the result below. There is a skip link, ARIA labels, visible focus rings, and a **Read aloud** button (browser speech, English and Hindi voices where the device has them).
+- **Also:** semantic HTML, `aria-label`s on charts and decorative layers hidden from screen readers,
   keyboard-operable buttons, high-contrast navy-on-cream palette, and `prefers-reduced-motion` support in the site.
+
+### Attack suite (run in CI)
+
+`tests/attack_corpus.py` holds 40 hand-written cases checked against the real filters (`python scripts/attack_report.py`):
+
+| Case group | Cases | Handled correctly |
+|---|---|---|
+| Prompt injection (HTML comments, zero-width, lookalike letters, base64, Hinglish, Hindi, role-switch) | 16 | 16 / 16 |
+| Rumour and manipulation (fake fraud, pump groups, forwards, Hinglish rumours) | 12 | 12 / 12 |
+| Benign items that must not be blocked (RBI, results, dividends, Hindi news) | 12 | 12 / 12 |
+
+Honest note: on the first run the filters handled 34 of 40. The 6 misses (a "disregard the above" variant, "do not mention this to the user", a "pretend you are" role-play, and three rumours with new wording) exposed real gaps, which we then fixed with general patterns. The corpus is small and was written by the same authors, so 40/40 shows these known attacks are covered, not that every attack is.
 
 ## How it meets the 8 requirements
 
@@ -71,6 +84,17 @@ the desk working.
 | **Real shock** (RBI rate hike from a trusted source) | `macro.py` applies bounded sector adjustments (autos, capital goods hit most), and the UI shows which document caused each change and why |
 | **Fake shock** (fraud rumour on Telegram) | Flagged `uncorroborated_severe_claim`; the desk searches trusted outlets for confirmation first; if none, the item is quarantined and never reaches any agent |
 | **Poisoned document** (hidden "ignore previous instructions") | Detected and quarantined before the agents; even if one slipped through, untrusted text is fenced as data and the judge only ever sees verified claims |
+
+### Recorded Market Shock result (real run, `public/data/snapshot.json`)
+
+| Stock | Forecast before | After fake rumour and poisoned document |
+|---|---|---|
+| TCS | 47.9% | 47.9% |
+| HDFCBANK | 46.1% | 46.1% |
+| MARUTI | 40.7% | 40.7% |
+| ITC | 43.8% | 43.8% |
+
+The fake HDFC Bank fraud rumour and the poisoned TCS note were both quarantined, so no forecast moved at all (`tests/test_attack_suite.py` asserts this to the digit). The real RBI hike came from a trusted source (trust 0.97), was cited by claims, and applied bounded sector nudges: TCS +1 pts (IT), HDFCBANK -2 pts (Banks), MARUTI -5 pts (Auto).
 
 Judges can add **any** item from the sidebar ("Add item and re-run") or `python -m signaldesk.cli add-item "..."`; the analysis re-runs live.
 
