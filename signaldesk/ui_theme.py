@@ -65,8 +65,7 @@ def hero_html() -> str:
 def footer_html() -> str:
     """Footer strip with animated signal bars."""
     return (
-        '<div class="sd-foot"><span>SignalDesk · built for promptwaves × jsmyn.labs by team AtenRise · '
-        "Educational research only, not investment advice.</span>"
+        '<div class="sd-foot"><span>SignalDesk · built for promptwaves × jsmyn.labs by team AtenRise</span>'
         f'<span><a href="{SITE_URL}" target="_blank" rel="noopener">Site</a> · '
         f'<a href="{REPO_URL}" target="_blank" rel="noopener">GitHub</a></span>'
         '<div class="sd-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>'
