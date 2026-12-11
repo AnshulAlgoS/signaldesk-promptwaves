@@ -48,7 +48,7 @@ the desk working.
   portfolio limits, stress tests, guardrails, source trust, the serverless API and an offline end-to-end pipeline run. Run `pytest`.
 - **Security:** secrets only via environment variables (`.env` is gitignored), untrusted documents are fenced before
   reaching the model, the serverless API is standard-library only with input length limits and no stack traces returned.
-- **Accessibility (measured):** we ran axe-core (WCAG 2.0/2.1 A and AA) on the deployed site at desktop and 375 px widths, with no horizontal overflow. The first run found 2 real issues (low contrast on orange buttons and a label mismatch on the logo link); both were fixed and re-checked, see the result below. There is a skip link, ARIA labels, visible focus rings, and a **Read aloud** button (browser speech, English and Hindi voices where the device has them).
+- **Accessibility (measured):** we ran axe-core (WCAG 2.0/2.1 A and AA) on the deployed site at desktop and 375 px widths, with no horizontal overflow. The first run found 2 real issues (low contrast on orange buttons and a label mismatch on the logo link); both were fixed and the re-run reported **0 violations (33 rules passed) at desktop and at 375 px**. axe covers only what automated tools can detect; we did not test with a screen reader. There is a skip link, ARIA labels, visible focus rings, and a **Read aloud** button (browser speech, English and Hindi voices where the device has them).
 - **Also:** semantic HTML, `aria-label`s on charts and decorative layers hidden from screen readers,
   keyboard-operable buttons, high-contrast navy-on-cream palette, and `prefers-reduced-motion` support in the site.
 
